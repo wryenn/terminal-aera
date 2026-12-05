@@ -6,7 +6,7 @@ AERA, herhangi bir LLM API'sini terminal üzerinden yöneten modüler bir Dart f
 
 1. **Projeyi Klonla:**
 ```bash
-   git clone https://github.com/kullanici/aera.git
+   git clone https://github.com/wryenn/terminal-aera
    cd aera
 ```
 
