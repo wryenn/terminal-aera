@@ -1,11 +1,11 @@
 # AERA (Advanced Extensible Runtime Assistant)
 
-**AERA**, terminal üzerinden çalışan, kurulum gerektirmeyen ve çoklu AI servislerini (DeepSeek, NVIDIA FLUX, OpenRouter) tek bir arayüzde birleştiren Dart tabanlı bir araçtır.
+**AERA**, terminal üzerinden çalışan, kurulum gerektirmeyen ve çoklu AI servislerini (NVIDIA, OpenRouter, DeepSeek) tek bir arayüzde birleştiren Dart tabanlı bir araçtır.
 
 > **Özellikler:**
 > - 🚀 **Sıfır Kurulum:** Sadece `dart` yüklü olması yeterli.
 > - 🔒 **Private & Local:** Anahtarlar senin cihazında, hiçbir veri buluta gitmez.
-> - 🎨 **Görsel & Chat:** Hem sohbet edebilir hem de NVIDIA ile görsel üretebilirsin.
+> - 💬 **Çoklu Model:** NVIDIA NIM, OpenRouter ve DeepSeek desteği.
 > - 📱 **Termux Uyumlu:** Android telefonunda galeriye otomatik kayıt özelliği.
 
 ## 🛠️ Termux Kurulumu
@@ -26,42 +26,18 @@
    dart aera.dart
 ```
 
-## ⚙️ Konfigürasyon (API Anahtarları)
+## ⚙️ Konfigürasyon
 
-Program ilk çalıştığında anahtarları soracaktır, ancak bunları kalıcı yapmak için `aera.dart` dosyasını düzenleyebilirsin:
+Program çalıştığında seni bir menü karşılar:
+1. **NVIDIA NIM** (Llama/Mistral/FLUX)
+2. **OpenRouter** (Llama/Qwen)
+3. **DeepSeek-V3**
 
-1. **Dosyayı Aç:**
-```bash
-   nano aera.dart
-```
-
-2. **Anahtarları Gir:**
-   Dosyanın en üstündeki ilgili kısımlara kendi anahtarlarını yapıştır:
-```dart
-   const String DEEPSEEK_KEY = 'sk-...'; 
-   const String NVIDIA_KEY = 'nvapi-...'; 
-   const String OPENROUTER_KEY = 'sk-or-...'; 
-```
-
-3. **Kaydet ve Çık:**
-   `Ctrl + X` → `Y` → `Enter`
-
-**Desteklenen Servisler:**
-1. **DeepSeek-V3:** Profesyonel sohbet ve kodlama asistanı.
-2. **NVIDIA FLUX:** Yüksek kaliteli metinden-görsele (Text-to-Image) üretimi.
-3. **OpenRouter:** Llama 3.3, Qwen ve diğer açık kaynak modeller.
-
-## 📸 Görsel Kaydı (Termux)
-
-Eğer Termux kullanıyorsan, üretilen görsellerin otomatik olarak telefon galerisine düşmesi için şu izni vermen gerekir:
-
-```bash
-termux-setup-storage
-```
+Seçtiğin servise göre program senden ilgili API anahtarını isteyecektir. Anahtarları kalıcı yapmak için `aera.dart` dosyasındaki ilgili satırları düzenleyebilirsin.
 
 ## 🤝 Katkıda Bulunma
 
-Yeni bir API eklentisi eklemek istersen `aera.dart` içindeki `SERVICES` haritasına yeni bir giriş yapman yeterlidir. Kod tamamen modüler ve tek dosya üzerine kuruludur.
+Yeni bir API eklentisi eklemek istersen `aera.dart` içindeki `SERVICES` haritasına yeni bir giriş yapman yeterlidir.
 
 ---
-*Made with 💚 by wryenn for the Terminal Community.*
+*Made for the Terminal Community.*
