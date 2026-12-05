@@ -21,47 +21,29 @@ ${reset}${green}v3.0 · Universal AI Terminal${reset}
 ''');
 }
 
-// ================= SERVİS & MODEL TANIMLARI =================
-// 'type': 'chat' veya 'image' olarak belirlenir.
-final Map<String, Map<String, dynamic>> MODELS = {
-  // --- NVIDIA NIM Modelleri ---
+// ================= SERVİS TANIMLARI =================
+final Map<String, Map<String, dynamic>> SERVICES = {
   '1': {
-    'name': 'NVIDIA | Llama-3.1-70B',
-    'provider': 'nvidia',
+    'name': 'NVIDIA NIM',
     'url': 'https://integrate.api.nvidia.com/v1/chat/completions',
-    'model_id': 'meta/llama-3.1-70b-instruct',
-    'type': 'chat'
+    'model': 'meta/llama-3.1-70b-instruct',
+    'type': 'chat',
+    'key_name': 'NVIDIA'
   },
   '2': {
-    'name': 'NVIDIA | Mistral-Large',
-    'provider': 'nvidia',
-    'url': 'https://integrate.api.nvidia.com/v1/chat/completions',
-    'model_id': 'mistralai/mistral-large-2407',
-    'type': 'chat'
+    'name': 'OpenRouter',
+    'url': 'https://openrouter.ai/api/v1/chat/completions',
+    'model': 'meta-llama/llama-3.3-70b-instruct',
+    'type': 'chat',
+    'key_name': 'OpenRouter'
   },
   '3': {
-    'name': 'NVIDIA | FLUX.1-dev (Görsel)',
-    'provider': 'nvidia',
-    'url': 'https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux.1-dev',
-    'model_id': 'base',
-    'type': 'image'
-  },
-  
-  // --- Diğer Sağlayıcılar ---
-  '4': {
-    'name': 'DeepSeek | V3 Chat',
-    'provider': 'deepseek',
+    'name': 'DeepSeek-V3',
     'url': 'https://api.deepseek.com/v1/chat/completions',
-    'model_id': 'deepseek-chat',
-    'type': 'chat'
-  },
-  '5': {
-    'name': 'OpenRouter | Llama-3.3-70B',
-    'provider': 'openrouter',
-    'url': 'https://openrouter.ai/api/v1/chat/completions',
-    'model_id': 'meta-llama/llama-3.3-70b-instruct',
-    'type': 'chat'
-  },
+    'model': 'deepseek-chat',
+    'type': 'chat',
+    'key_name': 'DeepSeek'
+  }
 };
 
 // ================= ANA MOTOR =================
@@ -69,47 +51,38 @@ void main() async {
   printBanner();
 
   // Menü Gösterimi
-  stdout.writeln('${yellow}Kullanılabilir Modeller:${reset}');
-  MODELS.forEach((key, val) {
-    String typeIcon = val['type'] == 'image' ? '🎨' : '💬';
-    stdout.writeln('  ${bold}$key${reset}. $typeIcon ${val['name']}');
-  });
+  stdout.writeln('${yellow}Bir servis seçin:${reset}');
+  stdout.writeln('  ${bold}1${reset}. NVIDIA NIM');
+  stdout.writeln('  ${bold}2${reset}. OpenRouter');
+  stdout.writeln('  ${bold}3${reset}. DeepSeek');
   
-  stdout.write('\n${bold}Model Seçin (1-5): ${reset}');
+  stdout.write('\n${bold}Seçim (1-3): ${reset}');
   String? choice = stdin.readLineSync()?.trim();
   
-  if (!MODELS.containsKey(choice)) {
+  if (!SERVICES.containsKey(choice)) {
     stdout.writeln('${red}Geçersiz seçim.${reset}');
     exit(1);
   }
 
-  var model = MODELS[choice]!;
+  var service = SERVICES[choice]!;
   
-  // Anahtar İsteme (Provider'a göre isim değişir)
-  String apiKey = '';
-  String providerName = model['provider'].toString().toUpperCase();
-  
-  stdout.write('${green}$providerName API Anahtarınızı Girin: ${reset}');
-  apiKey = stdin.readLineSync()!.trim();
+  // Seçilen Servise Göre Anahtar İsteme
+  stdout.write('${green}${service['key_name']} API Anahtarınızı Girin: ${reset}');
+  String apiKey = stdin.readLineSync()!.trim();
 
   if (apiKey.isEmpty) {
     stdout.writeln('${red}Anahtar boş olamaz.${reset}');
     exit(1);
   }
 
-  stdout.writeln('\n${green}● Bağlandı: ${model['name']}${reset}');
+  stdout.writeln('\n${green}● Bağlandı: ${service['name']}${reset}');
   stdout.writeln('${green}● Çıkmak için "exit" yaz.${reset}\n');
 
-  // Mode'a göre yönlendirme
-  if (model['type'] == 'image') {
-    await _imageMode(apiKey, model['url']);
-  } else {
-    await _chatMode(apiKey, model['url'], model['model_id'], model['provider']);
-  }
+  await _chatMode(apiKey, service['url'], service['model'], choice == '2');
 }
 
-// ================= SOHBET MODU (Chat) =================
-Future<void> _chatMode(String key, String url, String modelId, String provider) async {
+// ================= SOHBET MODU =================
+Future<void> _chatMode(String key, String url, String model, bool isOpenRouter) async {
   List<Map<String, String>> history = [];
 
   while (true) {
@@ -127,13 +100,13 @@ Future<void> _chatMode(String key, String url, String modelId, String provider) 
       req.headers.set('Authorization', 'Bearer $key');
       
       // OpenRouter için özel headerlar
-      if (provider == 'openrouter') {
-        req.headers.set('HTTP-Referer', 'https://github.com/wryenn/terminal-aera');
+      if (isOpenRouter) {
+        req.headers.set('HTTP-Referer', 'https://terminal-aera.local');
         req.headers.set('X-Title', 'AERA Terminal');
       }
 
       req.write(jsonEncode({
-        'model': modelId,
+        'model': model,
         'messages': history,
       }));
 
@@ -151,64 +124,6 @@ Future<void> _chatMode(String key, String url, String modelId, String provider) 
       client.close();
     } catch (e) {
       stdout.writeln('\r${red}Bağlantı Hatası: $e${reset}');
-    }
-  }
-}
-
-// ================= GÖRSEL MODU (Image) =================
-Future<void> _imageMode(String key, String url) async {
-  while (true) {
-    stdout.write('${bold}${cyan}Prompt > ${reset}');
-    String? input = stdin.readLineSync();
-    if (input == null || input.trim().toLowerCase() == 'exit') break;
-    if (input.trim().isEmpty) continue;
-
-    try {
-      stdout.write('${yellow}Üretiliyor...${reset} ');
-      final client = HttpClient();
-      final req = await client.postUrl(Uri.parse(url));
-      req.headers.set('Content-Type', 'application/json');
-      req.headers.set('Authorization', 'Bearer $key');
-      req.headers.set('Accept', 'application/json');
-
-      // NVIDIA FLUX Payload Yapısı
-      req.write(jsonEncode({
-        'prompt': input,
-        'mode': 'base',
-        'width': 1024,
-        'height': 1024,
-        'steps': 30,
-        'seed': 0
-      }));
-
-      final res = await req.close();
-      final body = await res.transform(utf8.decoder).join();
-
-      if (res.statusCode == 200) {
-        final data = jsonDecode(body);
-        final art = data['artifacts']?[0];
-        if (art != null && art['base64'] != null) {
-          final bytes = base64Decode(art['base64']);
-          final name = 'aera_${DateTime.now().millisecondsSinceEpoch}.jpg';
-          await File(name).writeAsBytes(bytes);
-          stdout.writeln('\r${green}✓ Kaydedildi: $name${reset}');
-          
-          // Termux Galerisi için otomatik kopyalama
-          final home = Platform.environment['HOME'];
-          if (home != null) {
-            final pics = '$home/storage/shared/Pictures';
-            if (await Directory(pics).exists()) {
-              await File(name).copy('$pics/$name');
-              stdout.writeln('${green}✓ Galeriye de kopyalandı.${reset}');
-            }
-          }
-        }
-      } else {
-        stdout.writeln('\r${red}Hata: ${body}${reset}');
-      }
-      client.close();
-    } catch (e) {
-      stdout.writeln('\r${red}Hata: $e${reset}');
     }
   }
 }
