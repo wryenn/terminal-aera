@@ -1,49 +1,67 @@
-# AERA v2.0 - Terminal-First AI Framework
+# AERA (Advanced Extensible Runtime Assistant)
 
-AERA, herhangi bir LLM API'sini terminal üzerinden yöneten modüler bir Dart framework'üdür.
+**AERA**, terminal üzerinden çalışan, kurulum gerektirmeyen ve çoklu AI servislerini (DeepSeek, NVIDIA FLUX, OpenRouter) tek bir arayüzde birleştiren Dart tabanlı bir araçtır.
 
-## 🚀 Terminal Kurulumu
+> **Özellikler:**
+> - 🚀 **Sıfır Kurulum:** Sadece `dart` yüklü olması yeterli.
+> - 🔒 **Private & Local:** Anahtarlar senin cihazında, hiçbir veri buluta gitmez.
+> - 🎨 **Görsel & Chat:** Hem sohbet edebilir hem de NVIDIA ile görsel üretebilirsin.
+> - 📱 **Termux Uyumlu:** Android telefonunda galeriye otomatik kayıt özelliği.
 
-1. **Projeyi Klonla:**
+## 🛠️ Termux Kurulumu
+
+1. **Dart SDK'yı Yükle:**
 ```bash
-   git clone https://github.com/wryenn/terminal-aera
-   cd aera
+   pkg install dart -y
 ```
 
-2. **Bağımlılıkları Yükle:**
+2. **Projeyi İndir:**
 ```bash
-   dart pub get
+   git clone https://github.com/wryenn/terminal-aera.git
+   cd terminal-aera
 ```
 
-3. **Config Dosyasını Oluştur:**
+3. **Çalıştır:**
 ```bash
-   nano config.json
-   # API anahtarlarını girip Ctrl+X ile kaydet.
+   dart aera.dart
 ```
 
-## 🛠 Terminal Kullanımı
+## ⚙️ Konfigürasyon (API Anahtarları)
 
-### Sohbeti Başlat
+Program ilk çalıştığında anahtarları soracaktır, ancak bunları kalıcı yapmak için `aera.dart` dosyasını düzenleyebilirsin:
+
+1. **Dosyayı Aç:**
 ```bash
-dart run bin/aera.dart
+   nano aera.dart
 ```
 
-### Varsayılan Ajanı Değiştir
-`config.json` dosyasında `"default_agent"` değerini değiştirin:
-```bash
-sed -i 's/"deepseek"/"openai"/g' config.json
+2. **Anahtarları Gir:**
+   Dosyanın en üstündeki ilgili kısımlara kendi anahtarlarını yapıştır:
+```dart
+   const String DEEPSEEK_KEY = 'sk-...'; 
+   const String NVIDIA_KEY = 'nvapi-...'; 
+   const String OPENROUTER_KEY = 'sk-or-...'; 
 ```
 
-### Yeni Bir Eklenti Ekle (Terminalden)
-1. Yeni dosya oluştur:
-```bash
-   touch lib/plugins/gemini.dart
-```
-2. `Agent` arayüzünü implement et ve `bin/aera.dart` içine import ekle.
+3. **Kaydet ve Çık:**
+   `Ctrl + X` → `Y` → `Enter`
 
-## 📋 Gereksinimler
-- Dart SDK >= 3.0.0
-- Terminal Emulator (Termux, Bash, Zsh, PowerShell)
+**Desteklenen Servisler:**
+1. **DeepSeek-V3:** Profesyonel sohbet ve kodlama asistanı.
+2. **NVIDIA FLUX:** Yüksek kaliteli metinden-görsele (Text-to-Image) üretimi.
+3. **OpenRouter:** Llama 3.3, Qwen ve diğer açık kaynak modeller.
+
+## 📸 Görsel Kaydı (Termux)
+
+Eğer Termux kullanıyorsan, üretilen görsellerin otomatik olarak telefon galerisine düşmesi için şu izni vermen gerekir:
+
+```bash
+termux-setup-storage
+```
+
+## 🤝 Katkıda Bulunma
+
+Yeni bir API eklentisi eklemek istersen `aera.dart` içindeki `SERVICES` haritasına yeni bir giriş yapman yeterlidir. Kod tamamen modüler ve tek dosya üzerine kuruludur.
 
 ---
-*Made for the Command Line.*
+*Made with 💚 by wryenn for the Terminal Community.*
