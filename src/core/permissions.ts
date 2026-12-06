@@ -1,4 +1,4 @@
-import { realpath } from 'node:fs/promises';
+import { lstat, readlink, realpath } from 'node:fs/promises';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import type { Capability } from '../protocol/types.js';
 import { storePaths } from '../store/paths.js';
@@ -25,10 +25,23 @@ function within(root: string, target: string): boolean {
 async function canonicalCandidate(target: string): Promise<string> {
   let probe = target;
   const suffix: string[] = [];
+  let symlinks = 0;
   while (true) {
     try {
       return resolve(await realpath(probe), ...suffix.reverse());
     } catch {
+      try {
+        const info = await lstat(probe);
+        if (info.isSymbolicLink()) {
+          if (++symlinks > 40) throw new Error('Çok fazla sembolik bağlantı');
+          const link = await readlink(probe);
+          probe = isAbsolute(link) ? link : resolve(dirname(probe), link);
+          continue;
+        }
+      } catch (error) {
+        const code = (error as NodeJS.ErrnoException).code;
+        if (code !== 'ENOENT' && code !== 'ENOTDIR') throw error;
+      }
       const parent = dirname(probe);
       if (parent === probe) return resolve(target);
       suffix.push(probe.slice(parent.length + 1));

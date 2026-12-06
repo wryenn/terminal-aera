@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { after, test } from 'node:test';
@@ -18,6 +18,19 @@ test('safe and standard profiles enforce workspace boundaries', async () => {
   assert.equal((await resolveWorkspacePath('note.txt', workspace, 'safe', true)), join(workspace, 'note.txt'));
   await assert.rejects(resolveWorkspacePath('../outside.txt', workspace, 'standard'), /dışına erişim/);
   assert.equal(await resolveWorkspacePath('../outside.txt', workspace, 'full'), resolve(workspace, '../outside.txt'));
+});
+
+test('standard profile rejects writes through dangling symlinks that point outside the workspace', {
+  skip: process.platform === 'win32',
+}, async () => {
+  const link = join(workspace, 'dangling-outside-link');
+  const outsideFile = join(projectWorkspace, 'not-created.txt');
+  await symlink(outsideFile, link);
+
+  await assert.rejects(fsWrite({ path: 'dangling-outside-link', content: 'blocked' }, {
+    cwd: workspace, profile: 'standard', runId: 'dangling-symlink-test',
+  }), /dışına erişim/);
+  await assert.rejects(stat(outsideFile), { code: 'ENOENT' });
 });
 
 test('credential stores cannot be read or written from any permission profile', async () => {
