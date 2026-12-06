@@ -124,7 +124,7 @@ export async function createCoreServer(options: CoreServerOptions = {}): Promise
   const execute = options.runExecutor ?? (async (run, callbacks) => {
     const selected = await providerFor(run.model);
     return runAgent({
-      goal: run.goal, model: run.model ?? selected.model, provider: selected.provider,
+      goal: run.goal, model: selected.model, provider: selected.provider,
       profile: run.profile, cwd: run.cwd, run, signal: callbacks.signal, approve: callbacks.approve,
       onEvent: callbacks.onEvent,
     });
