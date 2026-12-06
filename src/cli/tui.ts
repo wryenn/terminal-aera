@@ -12,7 +12,8 @@ import { providerFor } from '../providers/index.js';
 import { promptApproval } from './approve.js';
 import { chatOnce } from './commands/chat.js';
 import { clientFor, runCwd } from './commands/index.js';
-import { cyan, gray, green, yellow } from './render.js';
+import { gray, green, yellow } from './render.js';
+import { banner } from './banner.js';
 import { aeraListModels } from '../providers/aera.js';
 import { redactSecrets } from '../core/redact.js';
 
@@ -63,7 +64,7 @@ export async function startTui(options: TuiOptions = {}): Promise<void> {
     }
   });
 
-  process.stdout.write(`${cyan('aera')} — yerel öncelikli AI agent\n`);
+  process.stdout.write(`${banner()}\n`);
   process.stdout.write(gray(`${model || 'model yok'} · ${profile}\n`));
   try {
     while (!closed) {

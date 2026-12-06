@@ -4,6 +4,7 @@ import type { CliOptions } from './commands/index.js';
 import { dispatchCommand } from './commands/index.js';
 import { startTui } from './tui.js';
 import { setNoColor } from './render.js';
+import { banner, CLI_VERSION } from './banner.js';
 import { resolve } from 'node:path';
 import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -64,11 +65,12 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
   };
   setNoColor(Boolean(options['no-color']));
   if (options.help || options._[0] === 'help') {
+    if (!options.json) process.stdout.write(`${banner()}\n`);
     process.stdout.write(`${HELP_TEXT}\n`);
     return;
   }
   if (options.version) {
-    process.stdout.write('0.1.0\n');
+    process.stdout.write(`${CLI_VERSION}\n`);
     return;
   }
   if (!options._.length) {
