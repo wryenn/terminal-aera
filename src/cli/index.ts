@@ -104,7 +104,8 @@ if (process.argv[1]) {
 
 if (entryPath && import.meta.url === pathToFileURL(entryPath).href) {
   process.stdout.on('error', error => {
-    if ((error as NodeJS.ErrnoException).code === 'EPIPE') process.exit(0);
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === 'EPIPE' || code === 'ERR_STREAM_DESTROYED') return;
     throw error;
   });
   main().catch(error => {
