@@ -203,7 +203,8 @@ export async function modelsCommand(args: string[], flags: Flags): Promise<void>
     if (!model) throw new Error(`Model bulunamadı: ${name}`);
     const models = config.models!.filter(item => item.id !== model.id);
     await writeConfig({ ...config, models, defaultModel: config.defaultModel === model.id ? models[0]?.id : config.defaultModel });
-    if (model.keyName && !models.some(item => item.keyName === model.keyName)) await removeKey(model.keyName);
+    const keyName = model.keyName ?? model.provider;
+    if (!models.some(item => (item.keyName ?? item.provider) === keyName)) await removeKey(keyName);
     process.stdout.write(`Model kaldırıldı: ${model.name}\n`);
     return;
   }
