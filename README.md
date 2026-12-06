@@ -1,43 +1,57 @@
-# AERA (Advanced Extensible Runtime Assistant)
+# terminal-aera
 
-**AERA**, terminal üzerinden çalışan, kurulum gerektirmeyen ve çoklu AI servislerini (NVIDIA, OpenRouter, DeepSeek) tek bir arayüzde birleştiren Dart tabanlı bir araçtır.
+**AERA için yerel öncelikli TypeScript/Node.js terminal agent'ı.** Linux, Kali, Windows ve Termux'ta Node.js 20+ ile çalışır; runtime bağımlılığı gerektirmez. Web API ve CLI'nin paylaştığı protokol istemcisi yalnızca `fetch` kullanır.
 
-> **Özellikler:**
-> - 🚀 **Sıfır Kurulum:** Sadece `dart` yüklü olması yeterli.
-> - 🔒 **Private & Local:** Anahtarlar senin cihazında, hiçbir veri buluta gitmez.
-> - 💬 **Çoklu Model:** NVIDIA NIM, OpenRouter ve DeepSeek desteği.
-> - 📱 **Termux Uyumlu:** Android telefonunda galeriye otomatik kayıt özelliği.
-
-## 🛠️ Termux Kurulumu
-
-1. **Dart SDK'yı Yükle:**
-```bash
-   pkg install dart -y
+```sh
+curl -fsSL https://raw.githubusercontent.com/wryenn/terminal-aera/main/scripts/install.sh | sh
+aera models add
+aera
 ```
 
-2. **Projeyi İndir:**
-```bash
-   git clone https://github.com/wryenn/terminal-aera.git
-   cd terminal-aera
+Windows PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/wryenn/terminal-aera/main/scripts/install.ps1 | iex
+aera models add
+aera
 ```
 
-3. **Çalıştır:**
-```bash
-   dart aera.dart
+Termux'ta önce [platform adımlarını](docs/termux.md) uygulayın. Node.js yoksa Linux/Windows kurulum betiği son GitHub Release ikilisini kullanır. Ayrıntılar: [kurulum](docs/kurulum.md), [Termux](docs/termux.md), [güvenlik](docs/guvenlik.md), [Core ve eşleştirme](docs/core-ve-eslestirme.md), [React Native](docs/react-native.md).
+
+## Komutlar
+
+| Komut | İşlev |
+| --- | --- |
+| `aera` / `aera chat` | İnteraktif terminal sohbeti |
+| `aera agent <hedef>` | İzin profili ve checkpoint'lerle agent görevi |
+| `aera models add/list/test/default/remove` | API, yerel model ve AERA kataloğu |
+| `aera tools` | Ortama göre açık araçlar ve izinleri |
+| `aera bots`, `aera memory`, `aera history`, `aera config` | Botlar, kalıcı notlar, sohbet geçmişi ve ayarlar |
+| `aera core`, `aera device` | Yerel/uzak HTTP Core ve cihaz eşleştirme |
+| `aera run`, `aera sync` | Run izleme, onay, rollback ve şifreli yedek |
+| `aera status`, `aera doctor`, `aera update` | Durum ve teşhis |
+
+Tam yardım: `aera --help`. `AERA_HOME` ile veri dizini değiştirilebilir; varsayılan `~/.aera`'dır.
+
+## İzinler
+
+| Yetenek | `safe` | `standard` | `full` |
+| --- | --- | --- | --- |
+| Dosya okuma, web, git durum/fark | ✓ | ✓ | ✓ |
+| Çalışma klasöründe dosya yazma/düzenleme | — | ✓ | ✓ |
+| Shell, kod, silme, commit | — | Her çağrıda onay | Her çağrıda onay |
+| Çalışma alanı dışı dosya yolu | — | — | ✓ |
+| `~/.aera/keys.json` üzerine yazma | — | — | — |
+
+Core varsayılan olarak loopback'te dinler ve sağlık kontrolü dışındaki isteklerde Bearer token ister.
+
+## Geliştirme
+
+```sh
+npm ci
+npm run lint
+npm test
+npm run build
 ```
 
-## ⚙️ Konfigürasyon
-
-Program çalıştığında seni bir menü karşılar:
-1. **NVIDIA NIM** (Llama/Mistral/FLUX)
-2. **OpenRouter** (Llama/Qwen)
-3. **DeepSeek-V3**
-
-Seçtiğin servise göre program senden ilgili API anahtarını isteyecektir. Anahtarları kalıcı yapmak için `aera.dart` dosyasındaki ilgili satırları düzenleyebilirsin.
-
-## 🤝 Katkıda Bulunma
-
-Yeni bir API eklentisi eklemek istersen `aera.dart` içindeki `SERVICES` haritasına yeni bir giriş yapman yeterlidir.
-
----
-*Made for the Terminal Community.*
+MIT lisansı. API anahtarlarını sohbet istemlerine veya herkese açık depolara eklemeyin.

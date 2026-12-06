@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'devin/**']
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [20, 22]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: node dist/cli/index.js --help
+      - name: Status smoke
+        run: node -e "const {spawnSync}=require('node:child_process');const {tmpdir}=require('node:os');const {join}=require('node:path');const r=spawnSync(process.execPath,['dist/cli/index.js','status','--json'],{env:{...process.env,AERA_HOME:join(tmpdir(),'aera-ci')}});process.stdout.write(r.stdout);process.stderr.write(r.stderr);process.exitCode=r.status??1"
