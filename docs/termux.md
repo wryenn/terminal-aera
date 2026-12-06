@@ -3,13 +3,13 @@
 Termux uygulamasında:
 
 ```sh
-pkg update && pkg upgrade
-pkg install -y nodejs-lts git
+pkg update && pkg install -y nodejs-lts git
 termux-setup-storage
+# Termux API araçları isteğe bağlı:
 pkg install -y termux-api
 ```
 
-Ayrıca Android'de Termux:API uygulamasını yükleyin. Ardından:
+Termux API araçlarını kullanacaksanız Android'de Termux:API uygulamasını da yükleyin. Ardından:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/wryenn/terminal-aera/main/scripts/install.sh | sh
