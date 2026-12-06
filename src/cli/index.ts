@@ -1,0 +1,97 @@
+#!/usr/bin/env node
+import { parseCliArgs } from './args.js';
+import type { CliOptions } from './commands/index.js';
+import { dispatchCommand } from './commands/index.js';
+import { startTui } from './tui.js';
+import { setNoColor } from './render.js';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { redactSecrets } from '../core/redact.js';
+
+export const HELP_TEXT = `aera — local-first AI agent (web · terminal · Termux)
+
+Kullanım: aera [komut] [seçenekler]
+          aera                      İnteraktif TUI'yi açar
+          aera "soru"               Tek seferlik yanıt (stdout'a)
+
+Komutlar:
+  chat [mesaj]              Sohbet (TUI veya tek mesaj); --model, --bot, --json
+  agent <hedef>             Otonom görev başlatır; --profile safe|standard|full, --yes, --cwd, --max-steps
+  run list|show|watch|approve|deny|cancel|rollback <id>
+  tools [list|info <ad>]    Bu ortamda açık tool'lar ve neden açık/kapalı
+  models list|add|remove|test|default
+  bots list|create|use|remove
+  history [list|show <id>]
+  memory list|add|forget|export
+  config get|set|edit|path
+  core start|stop|status|logs|serve
+  device pair|list|revoke|connect <adres>
+  sync export|import|status
+  status                    Ortam, yetenek seviyesi, Core, modeller
+  doctor                    Kurulum ve izin sorunlarını teşhis eder
+  update                    Güncelleme komutunu gösterir/çalıştırır
+
+Genel seçenekler:
+  -m, --model <ad>    -p, --profile <profil>    --cwd <klasör>
+  --json              --no-color                -y, --yes
+  --provider <id> --key <anahtar> --category text|image|audio --base-url <url>
+  --local ollama|lmstudio|llamacpp|vllm|jan --include-keys --lan --core <url>
+  -v, --version       -h, --help`;
+
+const COMMANDS = new Set([
+  'chat', 'agent', 'run', 'tools', 'models', 'bots', 'history', 'memory', 'config', 'core',
+  'device', 'sync', 'status', 'doctor', 'update',
+]);
+
+async function stdinText(): Promise<string> {
+  let text = '';
+  for await (const chunk of process.stdin) text += chunk.toString();
+  return text;
+}
+
+export async function main(argv = process.argv.slice(2)): Promise<void> {
+  const parsed = parseCliArgs(argv);
+  const options = parsed as CliOptions & { __stdin?: string };
+  const tuiOptions = {
+    model: typeof options.model === 'string' ? options.model : undefined,
+    bot: typeof options.bot === 'string' ? options.bot : undefined,
+    profile: typeof options.profile === 'string' ? options.profile : undefined,
+    yes: Boolean(options.yes),
+    core: typeof options.core === 'string' ? options.core : undefined,
+    token: typeof options.token === 'string' ? options.token : undefined,
+  };
+  setNoColor(Boolean(options['no-color']));
+  if (options.help || options._[0] === 'help') {
+    process.stdout.write(`${HELP_TEXT}\n`);
+    return;
+  }
+  if (options.version) {
+    process.stdout.write('0.1.0\n');
+    return;
+  }
+  if (!options._.length) {
+    if (!process.stdin.isTTY) {
+      options.__stdin = await stdinText();
+      await dispatchCommand('chat', ['Bu girdiyi incele ve özetle.'], options);
+      return;
+    }
+    await startTui(tuiOptions);
+    return;
+  }
+  const [first, ...rest] = options._;
+  const command = COMMANDS.has(first!) ? first! : 'chat';
+  const args = command === 'chat' && first !== 'chat' ? [first!, ...rest] : rest;
+  if (command === 'chat' && !args.length && process.stdin.isTTY) {
+    await startTui(tuiOptions);
+    return;
+  }
+  if (command === 'chat' && !process.stdin.isTTY) options.__stdin = await stdinText();
+  await dispatchCommand(command, args, options);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  main().catch(error => {
+    process.stderr.write(`Hata: ${redactSecrets((error as Error).message)}\n`);
+    process.exitCode = 1;
+  });
+}

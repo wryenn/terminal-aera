@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.aera/
+*.log
+.DS_Store

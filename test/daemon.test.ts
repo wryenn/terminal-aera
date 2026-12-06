@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+
+const home = await mkdtemp(join(tmpdir(), 'aera-daemon-'));
+process.env.AERA_HOME = home;
+const { createCoreServer } = await import('../src/daemon/server.js');
+const { isDeviceToken, pairDevice, revokeDevice } = await import('../src/core/devices.js');
+const { appendRunEvent, writeRun } = await import('../src/store/runs.js');
+const { CoreClient } = await import('../src/protocol/client.js');
+
+test('Core leaves only health open and protects other endpoints with a Bearer token', async t => {
+  const server = await createCoreServer({ host: '127.0.0.1', port: 0, token: 'test-token' });
+  t.after(async () => server.close());
+  const url = `http://127.0.0.1:${server.port}`;
+  const health = await fetch(`${url}/health`);
+  assert.equal(health.status, 200);
+  const denied = await fetch(`${url}/status`);
+  assert.equal(denied.status, 401);
+  const preflight = await fetch(`${url}/status`, { method: 'OPTIONS' });
+  assert.equal(preflight.status, 401);
+  const accepted = await fetch(`${url}/status`, { headers: { authorization: 'Bearer test-token' } });
+  assert.equal(accepted.status, 200);
+  assert.equal((await accepted.json() as { port: number }).port, server.port);
+  const missingGoal = await fetch(`${url}/runs`, {
+    method: 'POST', headers: { authorization: 'Bearer test-token', 'content-type': 'application/json' }, body: '{}',
+  });
+  assert.equal(missingGoal.status, 400);
+});
+
+test('Core streams persisted approval events and accepts a remote decision', async t => {
+  const server = await createCoreServer({
+    host: '127.0.0.1',
+    port: 0,
+    token: 'test-token',
+    runExecutor: async (run, callbacks) => {
+      const call = { callId: 'test-call', tool: 'shell_exec', args: { command: 'echo safe' } };
+      const approvalEvent = {
+        type: 'approval.required' as const, runId: run.id,
+        approval: { runId: run.id, ...call }, at: new Date().toISOString(),
+      };
+      const decisionPromise = callbacks.approve(call);
+      await appendRunEvent(approvalEvent);
+      callbacks.onEvent(approvalEvent);
+      const decision = await decisionPromise;
+      run.status = 'done';
+      run.result = `decision:${decision}`;
+      await writeRun(run);
+      const doneEvent = { type: 'run.done' as const, runId: run.id, result: run.result, at: new Date().toISOString() };
+      await appendRunEvent(doneEvent);
+      callbacks.onEvent(doneEvent);
+      return run;
+    },
+  });
+  t.after(async () => server.close());
+  const client = new CoreClient(`http://127.0.0.1:${server.port}`, server.token);
+  const run = await client.createRun({ goal: 'remote approval test', profile: 'standard', cwd: home });
+  const events = client.stream(run.id);
+  const approval = await events.next();
+  assert.equal(approval.value?.type, 'approval.required');
+  await client.approve(run.id, 'test-call', 'approve');
+  const completed = await events.next();
+  assert.equal(completed.value?.type, 'run.done');
+  assert.equal(completed.value?.type === 'run.done' ? completed.value.result : '', 'decision:approve');
+  await events.return(undefined);
+});
+
+test('device tokens are stored hashed and can be revoked', async () => {
+  const paired = await pairDevice('test phone');
+  assert.match(paired.code, /^\d{6}$/);
+  assert.equal(await isDeviceToken(paired.token), true);
+  const stored = await readFile(join(home, 'devices.json'), 'utf8');
+  assert.ok(!stored.includes(paired.token));
+  assert.ok(stored.includes(paired.device.tokenHash));
+  await revokeDevice('test phone');
+  assert.equal(await isDeviceToken(paired.token), false);
+});
