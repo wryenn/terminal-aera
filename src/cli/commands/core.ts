@@ -73,7 +73,6 @@ export async function coreCommand(args: string[], flags: Flags): Promise<void> {
       process.stdout.write(`Core zaten çalışıyor (PID ${pid}).\n`);
       return;
     }
-    await persistCorePort(port);
     const entry = process.argv[1];
     if (!entry) throw new Error('CLI giriş dosyası bulunamadı');
     const fd = openSync(storePaths.coreLog, 'a');
