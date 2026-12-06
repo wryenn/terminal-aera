@@ -1,5 +1,6 @@
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
+import { Agent, fetch as undiciFetch, type Response as UndiciResponse } from 'undici';
 import { runProcess } from './shell.js';
 
 function isPrivateIPv4(value: string): boolean {
@@ -51,6 +52,31 @@ export function isPublicAddress(address: string): boolean {
   return false;
 }
 
+const webDispatcher = new Agent({
+  connect: {
+    lookup(hostname, options, callback) {
+      void lookup(hostname, { all: true, verbatim: true }).then(addresses => {
+        if (!addresses.length || addresses.some(item => !isPublicAddress(item.address))) {
+          callback(new Error('Özel ağ adreslerine erişim engellendi'), '', 0);
+          return;
+        }
+        const family = options.family === 'IPv4' ? 4 : options.family === 'IPv6' ? 6 : options.family;
+        const candidates = family ? addresses.filter(item => item.family === family) : addresses;
+        if (!candidates.length) {
+          callback(Object.assign(new Error('DNS adresi bulunamadı'), { code: 'ENOTFOUND' }), '', 0);
+        } else if (options.all) {
+          callback(null, candidates);
+        } else {
+          const selected = candidates[0]!;
+          callback(null, selected.address, selected.family);
+        }
+      }).catch(error => {
+        callback(error instanceof Error ? error : new Error(String(error)), '', 0);
+      });
+    },
+  },
+});
+
 export async function assertPublicUrl(input: string): Promise<URL> {
   const url = new URL(input);
   if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Yalnızca http ve https bağlantılarına izin verilir');
@@ -64,7 +90,7 @@ export async function assertPublicUrl(input: string): Promise<URL> {
   return url;
 }
 
-async function boundedBody(response: Response, maxBytes: number): Promise<string> {
+async function boundedBody(response: UndiciResponse, maxBytes: number): Promise<string> {
   const declared = Number(response.headers.get('content-length') ?? 0);
   if (declared > maxBytes) throw new Error('Yanıt boyut sınırını aştı');
   if (!response.body) return '';
@@ -90,11 +116,16 @@ async function boundedBody(response: Response, maxBytes: number): Promise<string
 
 export async function webFetch(input: string, maxBytes = 1_000_000, signal?: AbortSignal): Promise<string> {
   let url = await assertPublicUrl(input);
-  let response: Response | undefined;
+  let response: UndiciResponse | undefined;
   for (let redirect = 0; redirect <= 5; redirect++) {
     const timeout = AbortSignal.timeout(15_000);
     const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
-    response = await fetch(url, { redirect: 'manual', signal: requestSignal, headers: { 'user-agent': 'aera-cli/0.1' } });
+    response = await undiciFetch(url, {
+      dispatcher: webDispatcher,
+      redirect: 'manual',
+      signal: requestSignal,
+      headers: { 'user-agent': 'aera-cli/0.1' },
+    });
     if (![301, 302, 303, 307, 308].includes(response.status)) break;
     const location = response.headers.get('location');
     if (!location || redirect === 5) throw new Error('Çok fazla yönlendirme');
