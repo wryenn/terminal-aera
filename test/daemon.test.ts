@@ -68,6 +68,27 @@ test('Core prevents a run from exceeding its configured permission profile', asy
   assert.equal(run.profile, 'standard');
 });
 
+test('Core caps runs against the current permission profile after startup', async t => {
+  await writeConfig({ permissions: { profile: 'full' } });
+  const server = await createCoreServer({
+    host: '127.0.0.1',
+    port: 0,
+    token: 'test-token',
+    runExecutor: async run => run,
+  });
+  t.after(async () => server.close());
+  await writeConfig({ permissions: { profile: 'safe' } });
+
+  const response = await fetch(`http://127.0.0.1:${server.port}/runs`, {
+    method: 'POST',
+    headers: { authorization: 'Bearer test-token', 'content-type': 'application/json' },
+    body: JSON.stringify({ goal: 'current profile test', profile: 'full', cwd: home }),
+  });
+  assert.equal(response.status, 202);
+  const run = await response.json() as { profile: string };
+  assert.equal(run.profile, 'safe');
+});
+
 test('Core streams persisted approval events and accepts a remote decision', async t => {
   const server = await createCoreServer({
     host: '127.0.0.1',

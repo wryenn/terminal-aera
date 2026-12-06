@@ -52,14 +52,14 @@ export async function clientFor(options: CliOptions): Promise<CoreClient | undef
   }
 }
 
-function profileValue(value: string | boolean | string[] | undefined, fallback: 'safe' | 'standard' | 'full' = 'standard'): 'safe' | 'standard' | 'full' {
-  return value === 'safe' || value === 'full' || value === 'standard' ? value : fallback;
+export function profileValue(value: string | boolean | string[] | undefined): 'safe' | 'standard' | 'full' | undefined {
+  return value === 'safe' || value === 'full' || value === 'standard' ? value : undefined;
 }
 
 async function showStatus(jsonOutput = false): Promise<void> {
   const config = await readConfig();
   const env = await detectEnvironment();
-  const profile = profileValue(config.permissions?.profile, 'standard');
+  const profile = profileValue(config.permissions?.profile) ?? 'standard';
   const client = await clientFor({ _: [] });
   let core: unknown = 'kapalı';
   if (client) {
@@ -206,7 +206,7 @@ async function runCommand(args: string[], options: CliOptions): Promise<void> {
 
 async function toolsCommand(args: string[], options: CliOptions): Promise<void> {
   const config = await readConfig();
-  const profile = profileValue(options.profile, config.permissions?.profile ?? 'standard');
+  const profile = profileValue(options.profile) ?? config.permissions?.profile ?? 'standard';
   const tools = await toolDefinitions(await detectEnvironment(), profile, config);
   const [action, name] = args;
   if (action === 'info' && name) {

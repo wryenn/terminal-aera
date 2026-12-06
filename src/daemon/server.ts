@@ -110,8 +110,6 @@ export async function createCoreServer(options: CoreServerOptions = {}): Promise
   const pendingApprovals = new Map<string, { callId: string; resolve: (decision: ApprovalDecision) => void }>();
   const config = await readConfig();
   const env = await detectEnvironment();
-  const profile = config.permissions?.profile ?? 'standard';
-  const tools = await toolDefinitions(env, profile, config);
 
   const broadcast = (event: RunEvent) => {
     events.get(event.runId)?.emit('event', event);
@@ -163,6 +161,9 @@ export async function createCoreServer(options: CoreServerOptions = {}): Promise
         return;
       }
       if (request.method === 'GET' && url.pathname === '/capabilities') {
+        const capabilitiesConfig = await readConfig();
+        const profile = capabilitiesConfig.permissions?.profile ?? 'standard';
+        const tools = await toolDefinitions(env, profile, capabilitiesConfig);
         json(response, 200, capabilitySummary(profile, tools));
         return;
       }
@@ -176,8 +177,10 @@ export async function createCoreServer(options: CoreServerOptions = {}): Promise
           json(response, 400, { error: 'goal gerekli' });
           return;
         }
-        const runProfile = capProfile(body.profile, profile);
-        const selectedModel = typeof body.model === 'string' ? body.model : config.defaultModel ?? config.models?.[0]?.id;
+        const runConfig = await readConfig();
+        const maximumProfile = runConfig.permissions?.profile ?? 'standard';
+        const runProfile = capProfile(body.profile, maximumProfile);
+        const selectedModel = typeof body.model === 'string' ? body.model : runConfig.defaultModel ?? runConfig.models?.[0]?.id;
         const run = await createRun({
           goal: redactSecrets(body.goal), model: selectedModel, profile: runProfile,
           cwd: typeof body.cwd === 'string' ? body.cwd : process.cwd(),
