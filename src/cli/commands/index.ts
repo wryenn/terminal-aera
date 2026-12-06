@@ -89,7 +89,8 @@ async function runRemoteAgent(client: CoreClient, goal: string, options: CliOpti
   if (options.yes) process.stdout.write(yellow('Uyarı: `--yes` kritik araç çağrılarını otomatik onaylar.\n'));
   const run = await client.createRun({
     goal, model: typeof options.model === 'string' ? options.model : undefined,
-    profile: profileValue(options.profile), cwd: typeof options.cwd === 'string' ? resolve(options.cwd) : process.cwd(),
+    profile: profileValue(options.profile),
+    ...(typeof options.cwd === 'string' ? { cwd: options.cwd } : {}),
   });
   let result: string | undefined;
   for await (const event of client.stream(run.id)) {

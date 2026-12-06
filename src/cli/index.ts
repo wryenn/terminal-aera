@@ -60,6 +60,7 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
     yes: Boolean(options.yes),
     core: typeof options.core === 'string' ? options.core : undefined,
     token: typeof options.token === 'string' ? options.token : undefined,
+    cwd: typeof options.cwd === 'string' ? options.cwd : undefined,
   };
   setNoColor(Boolean(options['no-color']));
   if (options.help || options._[0] === 'help') {

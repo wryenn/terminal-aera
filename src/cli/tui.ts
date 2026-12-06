@@ -23,6 +23,7 @@ export interface TuiOptions {
   yes?: boolean;
   core?: string;
   token?: string;
+  cwd?: string;
 }
 
 export async function startTui(options: TuiOptions = {}): Promise<void> {
@@ -163,7 +164,10 @@ export async function startTui(options: TuiOptions = {}): Promise<void> {
             });
             if (client) {
               if (options.yes) process.stdout.write(yellow('Uyarı: `--yes` kritik araç çağrılarını otomatik onaylar.\n'));
-              const run = await client.createRun({ goal: value, model: model || undefined, profile, cwd: process.cwd() });
+              const run = await client.createRun({
+                goal: value, model: model || undefined, profile,
+                ...(typeof options.cwd === 'string' ? { cwd: options.cwd } : {}),
+              });
               try {
                 for await (const event of client.stream(run.id, controller.signal)) {
                   if (event.type === 'approval.required') {
