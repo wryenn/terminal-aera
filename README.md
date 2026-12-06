@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/banner.svg" alt="AERA terminal" width="640"></p>
+
 # terminal-aera
 
 **AERA için yerel öncelikli TypeScript/Node.js terminal agent'ı.** Linux, Kali, Windows ve Termux'ta Node.js 20+ ile çalışır; runtime bağımlılığı gerektirmez. Web API ve CLI'nin paylaştığı protokol istemcisi yalnızca `fetch` kullanır.
