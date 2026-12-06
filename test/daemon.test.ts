@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createConnection } from 'node:net';
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -35,6 +36,17 @@ test('Core leaves only health open and protects other endpoints with a Bearer to
     method: 'POST', headers: { authorization: 'Bearer test-token', 'content-type': 'application/json' }, body: '{}',
   });
   assert.equal(missingGoal.status, 400);
+  const malformedHostResponse = await new Promise<string>((resolve, reject) => {
+    const socket = createConnection({ host: '127.0.0.1', port: server.port });
+    let response = '';
+    socket.setEncoding('utf8');
+    socket.on('data', chunk => { response += chunk; });
+    socket.on('error', reject);
+    socket.on('close', () => resolve(response));
+    socket.on('connect', () => socket.end('GET /health HTTP/1.1\r\nHost: [::\r\nConnection: close\r\n\r\n'));
+  });
+  assert.match(malformedHostResponse, /^HTTP\/1\.1 \d{3}/);
+  assert.equal((await fetch(`${url}/health`)).status, 200);
 });
 
 test('Core prevents a run from exceeding its configured permission profile', async t => {

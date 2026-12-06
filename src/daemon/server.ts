@@ -131,31 +131,31 @@ export async function createCoreServer(options: CoreServerOptions = {}): Promise
   });
 
   const server = createServer(async (request, response) => {
-    const url = new URL(request.url ?? '/', `http://${request.headers.host ?? '127.0.0.1'}`);
-    const allowedOrigins = config.core?.allowedOrigins ?? [];
-    const origin = request.headers.origin;
-    if (origin && allowedOrigins.includes(origin)) {
-      response.setHeader('access-control-allow-origin', origin);
-      response.setHeader('vary', 'origin');
-      response.setHeader('access-control-allow-headers', 'authorization,content-type');
-      response.setHeader('access-control-allow-methods', 'GET,POST,OPTIONS');
-    }
-    if (request.method === 'OPTIONS') {
-      response.writeHead(204);
-      response.end();
-      return;
-    }
-    if (request.method === 'GET' && url.pathname === '/health') {
-      json(response, 200, { ok: true });
-      return;
-    }
-    const supplied = clientToken(request);
-    const authenticated = safeEqual(supplied, token) || await isDeviceToken(supplied);
-    if (!authenticated) {
-      json(response, 401, { error: 'Yetkisiz' });
-      return;
-    }
     try {
+      const url = new URL(request.url ?? '/', 'http://127.0.0.1');
+      const allowedOrigins = config.core?.allowedOrigins ?? [];
+      const origin = request.headers.origin;
+      if (origin && allowedOrigins.includes(origin)) {
+        response.setHeader('access-control-allow-origin', origin);
+        response.setHeader('vary', 'origin');
+        response.setHeader('access-control-allow-headers', 'authorization,content-type');
+        response.setHeader('access-control-allow-methods', 'GET,POST,OPTIONS');
+      }
+      if (request.method === 'OPTIONS') {
+        response.writeHead(204);
+        response.end();
+        return;
+      }
+      if (request.method === 'GET' && url.pathname === '/health') {
+        json(response, 200, { ok: true });
+        return;
+      }
+      const supplied = clientToken(request);
+      const authenticated = safeEqual(supplied, token) || await isDeviceToken(supplied);
+      if (!authenticated) {
+        json(response, 401, { error: 'Yetkisiz' });
+        return;
+      }
       if (request.method === 'GET' && url.pathname === '/status') {
         const address = server.address();
         const boundPort = address && typeof address === 'object' ? address.port : options.port ?? 7788;
@@ -263,7 +263,9 @@ export async function createCoreServer(options: CoreServerOptions = {}): Promise
       }
       json(response, 404, { error: 'Bulunamadı' });
     } catch (error) {
-      json(response, 500, { error: (error as Error).message });
+      const status = error instanceof SyntaxError || error instanceof URIError ? 400 : 500;
+      if (!response.headersSent) json(response, status, { error: (error as Error).message });
+      else response.destroy(error as Error);
     }
   });
 
