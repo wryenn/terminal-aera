@@ -41,8 +41,11 @@ export async function resolveWorkspacePath(input: string, cwd: string, profile: 
   const target = resolve(cwd, input);
   const root = await realpath(cwd);
   const canonical = await canonicalCandidate(target);
-  const protectedKeys = await canonicalCandidate(resolve(storePaths.keys));
-  if (write && (canonical === protectedKeys || within(protectedKeys, canonical))) throw new Error('Anahtar dosyasına yazılamaz');
+  const protectedPaths = await Promise.all([storePaths.keys, storePaths.core, storePaths.devices]
+    .map(path => canonicalCandidate(resolve(path))));
+  if (protectedPaths.some(path => canonical === path || within(path, canonical))) {
+    throw new Error('AERA kimlik bilgilerine erişim engellendi');
+  }
   if (profile !== 'full' && !within(root, canonical)) throw new Error('Çalışma klasörünün dışına erişim engellendi');
   return target;
 }

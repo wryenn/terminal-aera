@@ -84,6 +84,13 @@ function terminal(event: RunEvent): boolean {
   return ['run.done', 'run.failed', 'run.cancelled'].includes(event.type);
 }
 
+function capProfile(requested: unknown, maximum: PermissionProfile): PermissionProfile {
+  const rank: Record<PermissionProfile, number> = { safe: 0, standard: 1, full: 2 };
+  const candidate: PermissionProfile = requested === 'safe' || requested === 'standard' || requested === 'full'
+    ? requested : maximum;
+  return rank[candidate] <= rank[maximum] ? candidate : maximum;
+}
+
 function lanAddresses(): string[] {
   return Object.values(networkInterfaces()).flatMap(items => (items ?? [])
     .filter(item => item.family === 'IPv4' && !item.internal)
@@ -133,6 +140,11 @@ export async function createCoreServer(options: CoreServerOptions = {}): Promise
       response.setHeader('access-control-allow-headers', 'authorization,content-type');
       response.setHeader('access-control-allow-methods', 'GET,POST,OPTIONS');
     }
+    if (request.method === 'OPTIONS') {
+      response.writeHead(204);
+      response.end();
+      return;
+    }
     if (request.method === 'GET' && url.pathname === '/health') {
       json(response, 200, { ok: true });
       return;
@@ -141,11 +153,6 @@ export async function createCoreServer(options: CoreServerOptions = {}): Promise
     const authenticated = safeEqual(supplied, token) || await isDeviceToken(supplied);
     if (!authenticated) {
       json(response, 401, { error: 'Yetkisiz' });
-      return;
-    }
-    if (request.method === 'OPTIONS') {
-      response.writeHead(204);
-      response.end();
       return;
     }
     try {
@@ -169,9 +176,7 @@ export async function createCoreServer(options: CoreServerOptions = {}): Promise
           json(response, 400, { error: 'goal gerekli' });
           return;
         }
-        const requestedProfile = body.profile;
-        const runProfile: PermissionProfile = requestedProfile === 'safe' || requestedProfile === 'full' || requestedProfile === 'standard'
-          ? requestedProfile : profile;
+        const runProfile = capProfile(body.profile, profile);
         const selectedModel = typeof body.model === 'string' ? body.model : config.defaultModel ?? config.models?.[0]?.id;
         const run = await createRun({
           goal: redactSecrets(body.goal), model: selectedModel, profile: runProfile,

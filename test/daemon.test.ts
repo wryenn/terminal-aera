@@ -7,11 +7,13 @@ import { test } from 'node:test';
 const home = await mkdtemp(join(tmpdir(), 'aera-daemon-'));
 process.env.AERA_HOME = home;
 const { createCoreServer } = await import('../src/daemon/server.js');
+const { writeConfig } = await import('../src/store/config.js');
 const { isDeviceToken, pairDevice, revokeDevice } = await import('../src/core/devices.js');
 const { appendRunEvent, writeRun } = await import('../src/store/runs.js');
 const { CoreClient } = await import('../src/protocol/client.js');
 
 test('Core leaves only health open and protects other endpoints with a Bearer token', async t => {
+  await writeConfig({ permissions: { profile: 'standard' }, core: { allowedOrigins: ['https://app.example'] } });
   const server = await createCoreServer({ host: '127.0.0.1', port: 0, token: 'test-token' });
   t.after(async () => server.close());
   const url = `http://127.0.0.1:${server.port}`;
@@ -19,8 +21,13 @@ test('Core leaves only health open and protects other endpoints with a Bearer to
   assert.equal(health.status, 200);
   const denied = await fetch(`${url}/status`);
   assert.equal(denied.status, 401);
-  const preflight = await fetch(`${url}/status`, { method: 'OPTIONS' });
-  assert.equal(preflight.status, 401);
+  const preflight = await fetch(`${url}/runs`, {
+    method: 'OPTIONS',
+    headers: { origin: 'https://app.example', 'access-control-request-method': 'POST', 'access-control-request-headers': 'authorization,content-type' },
+  });
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get('access-control-allow-origin'), 'https://app.example');
+  assert.equal(preflight.headers.get('access-control-allow-methods'), 'GET,POST,OPTIONS');
   const accepted = await fetch(`${url}/status`, { headers: { authorization: 'Bearer test-token' } });
   assert.equal(accepted.status, 200);
   assert.equal((await accepted.json() as { port: number }).port, server.port);
@@ -28,6 +35,25 @@ test('Core leaves only health open and protects other endpoints with a Bearer to
     method: 'POST', headers: { authorization: 'Bearer test-token', 'content-type': 'application/json' }, body: '{}',
   });
   assert.equal(missingGoal.status, 400);
+});
+
+test('Core prevents a run from exceeding its configured permission profile', async t => {
+  await writeConfig({ permissions: { profile: 'standard' } });
+  const server = await createCoreServer({
+    host: '127.0.0.1',
+    port: 0,
+    token: 'test-token',
+    runExecutor: async run => run,
+  });
+  t.after(async () => server.close());
+  const response = await fetch(`http://127.0.0.1:${server.port}/runs`, {
+    method: 'POST',
+    headers: { authorization: 'Bearer test-token', 'content-type': 'application/json' },
+    body: JSON.stringify({ goal: 'profile escalation test', profile: 'full', cwd: home }),
+  });
+  assert.equal(response.status, 202);
+  const run = await response.json() as { profile: string };
+  assert.equal(run.profile, 'standard');
 });
 
 test('Core streams persisted approval events and accepts a remote decision', async t => {

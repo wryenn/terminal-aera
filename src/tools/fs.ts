@@ -1,13 +1,19 @@
 import { mkdir, readdir, readFile, stat, unlink, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { dirname, isAbsolute, relative, sep } from 'node:path';
 import { checkpointFile } from '../core/checkpoints.js';
 import { resolveWorkspacePath, type PermissionProfile } from '../core/permissions.js';
+import { AERA_HOME } from '../store/paths.js';
 
 export interface FsContext {
   cwd: string;
   profile: PermissionProfile;
   runId: string;
   onChanged?: (path: string) => Promise<void> | void;
+}
+
+function isAeraStorePath(path: string): boolean {
+  const rel = relative(AERA_HOME, path);
+  return rel === '' || (rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
 }
 
 export async function fsList(args: Record<string, unknown>, context: FsContext): Promise<string> {
@@ -25,8 +31,9 @@ export async function fsRead(args: Record<string, unknown>, context: FsContext):
 export async function fsWrite(args: Record<string, unknown>, context: FsContext): Promise<string> {
   const target = await resolveWorkspacePath(String(args.path ?? ''), context.cwd, context.profile, true);
   await checkpointFile(context.runId, target);
-  await mkdir(dirname(target), { recursive: true, mode: 0o700 });
-  await writeFile(target, String(args.content ?? ''), { mode: 0o600 });
+  const privateStore = isAeraStorePath(target);
+  await mkdir(dirname(target), { recursive: true, ...(privateStore ? { mode: 0o700 } : {}) });
+  await writeFile(target, String(args.content ?? ''), privateStore ? { mode: 0o600 } : {});
   await context.onChanged?.(target);
   return `Yazıldı: ${target}`;
 }
