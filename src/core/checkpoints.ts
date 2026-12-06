@@ -1,4 +1,4 @@
-import { mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, readFile, readlink, readdir, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { runDir } from '../store/runs.js';
@@ -8,6 +8,7 @@ interface Snapshot {
   existed: boolean;
   content?: string;
   mode?: number;
+  symlink?: string;
 }
 
 function snapshotDir(runId: string): string {
@@ -25,8 +26,10 @@ export async function checkpointFile(runId: string, path: string): Promise<void>
   } catch {}
   let snapshot: Snapshot;
   try {
-    const info = await stat(path);
-    snapshot = { path, existed: true, content: (await readFile(path)).toString('base64'), mode: info.mode & 0o777 };
+    const info = await lstat(path);
+    snapshot = info.isSymbolicLink()
+      ? { path, existed: true, symlink: await readlink(path) }
+      : { path, existed: true, content: (await readFile(path)).toString('base64'), mode: info.mode & 0o777 };
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
     snapshot = { path, existed: false };
@@ -59,7 +62,12 @@ export async function rollbackRun(runId: string): Promise<string[]> {
       await rm(snapshot.path, { force: true, recursive: false });
     } else {
       await mkdir(dirname(snapshot.path), { recursive: true, mode: 0o700 });
-      await writeFile(snapshot.path, Buffer.from(snapshot.content ?? '', 'base64'), { mode: snapshot.mode ?? 0o600 });
+      if (snapshot.symlink !== undefined) {
+        await rm(snapshot.path, { force: true, recursive: false });
+        await symlink(snapshot.symlink, snapshot.path);
+      } else {
+        await writeFile(snapshot.path, Buffer.from(snapshot.content ?? '', 'base64'), { mode: snapshot.mode ?? 0o600 });
+      }
     }
     restored.push(snapshot.path);
   }
