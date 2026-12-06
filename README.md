@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/assets/banner.svg" alt="AERA terminal" width="640"></p>
+<p align="center"><img src="docs/assets/banner.svg" alt="AERA terminal" width="480"></p>
 
 # terminal-aera
 

@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-labelledby="title">
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="360" viewBox="0 0 720 360" role="img" aria-labelledby="title">
   <title id="title">AERA terminal</title>
-  <rect x="8" y="8" width="1264" height="344" rx="24" fill="#0a0a0a"/>
-  <text x="72" y="104" xml:space="preserve" fill="#00ffff" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="30">▄█▀█▄  █▀▀▀█  █▀▀▀█  ▄█▀█▄</text>
+  <rect x="8" y="8" width="704" height="344" rx="24" fill="#0a0a0a"/>
+  <text x="72" y="104" xml:space="preserve" fill="#00ffff" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="30">▄█▀█▄  █▀▀▀▀  █▀▀▀▄  ▄█▀█▄</text>
   <text x="72" y="148" xml:space="preserve" fill="#00d7ff" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="30">█   █  █      █   █  █   █</text>
-  <text x="72" y="192" xml:space="preserve" fill="#00afff" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="30">█▀▀▀█  █▀▀▀▄  █▀▀▀█  █▀▀▀█</text>
-  <text x="72" y="236" xml:space="preserve" fill="#0087ff" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="30">█   █  █   █  █ █    █   █</text>
-  <text x="72" y="280" xml:space="preserve" fill="#005fff" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="30">█   █  █▄▄▄█  █  ▀█  █   █</text>
+  <text x="72" y="192" xml:space="preserve" fill="#00afff" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="30">█▀▀▀█  █▀▀▀   █▀▀█▀  █▀▀▀█</text>
+  <text x="72" y="236" xml:space="preserve" fill="#0087ff" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="30">█   █  █      █  ▀▄  █   █</text>
+  <text x="72" y="280" xml:space="preserve" fill="#005fff" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="30">█   █  █▄▄▄▄  █   █  █   █</text>
   <text x="72" y="326" fill="#a3a3a3" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="20">local-first AI agent · v0.1.0</text>
 </svg>
