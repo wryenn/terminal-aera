@@ -136,3 +136,24 @@ test('device tokens are stored hashed and can be revoked', async () => {
   await revokeDevice('test phone');
   assert.equal(await isDeviceToken(paired.token), false);
 });
+
+test('Core executes the original goal while storing a redacted copy', async t => {
+  let executedGoal = '';
+  const server = await createCoreServer({
+    host: '127.0.0.1',
+    port: 0,
+    token: 'test-token',
+    runExecutor: async run => { executedGoal = run.goal; return run; },
+  });
+  t.after(async () => server.close());
+  const goal = 'copy {"token": "literal-value"} into fixture.json';
+  const response = await fetch(`http://127.0.0.1:${server.port}/runs`, {
+    method: 'POST',
+    headers: { authorization: 'Bearer test-token', 'content-type': 'application/json' },
+    body: JSON.stringify({ goal, cwd: home }),
+  });
+  assert.equal(response.status, 202);
+  const run = await response.json() as { goal: string };
+  assert.doesNotMatch(run.goal, /literal-value/);
+  assert.equal(executedGoal, goal);
+});

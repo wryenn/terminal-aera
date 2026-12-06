@@ -188,7 +188,7 @@ export async function createCoreServer(options: CoreServerOptions = {}): Promise
         events.set(run.id, new EventEmitter());
         const controller = new AbortController();
         controllers.set(run.id, controller);
-        void execute(run, {
+        void execute({ ...run, goal: body.goal }, {
           signal: controller.signal,
           approve: call => new Promise<ApprovalDecision>(resolve => {
             const finish = (decision: ApprovalDecision) => {
