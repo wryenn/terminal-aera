@@ -4,10 +4,16 @@ import { readFile, rm, writeFile } from 'node:fs/promises';
 import { CoreClient } from '../../protocol/client.js';
 import { readConfig } from '../../store/config.js';
 import { storePaths } from '../../store/paths.js';
+import { writeJson } from '../../store/files.js';
 import { ensureCoreCredentials, getLanAddresses } from '../../daemon/server.js';
 import { gray, green, yellow } from '../render.js';
 
 type Flags = Record<string, string | boolean | string[] | undefined>;
+
+export async function persistCorePort(port: number): Promise<void> {
+  const credentials = await ensureCoreCredentials();
+  await writeJson(storePaths.core, { ...credentials, port });
+}
 
 async function readPid(): Promise<number | undefined> {
   try {
@@ -50,6 +56,7 @@ export async function coreCommand(args: string[], flags: Flags): Promise<void> {
   if (action === 'serve') {
     const { createCoreServer } = await import('../../daemon/server.js');
     const server = await createCoreServer({ host, port });
+    await persistCorePort(server.port);
     await writeFile(storePaths.corePid, `${process.pid}\n`, { mode: 0o600 });
     process.stdout.write(`Core çalışıyor: http://${host}:${server.port}\n`);
     await new Promise<void>(resolve => {
@@ -66,6 +73,7 @@ export async function coreCommand(args: string[], flags: Flags): Promise<void> {
       process.stdout.write(`Core zaten çalışıyor (PID ${pid}).\n`);
       return;
     }
+    await persistCorePort(port);
     const entry = process.argv[1];
     if (!entry) throw new Error('CLI giriş dosyası bulunamadı');
     const fd = openSync(storePaths.coreLog, 'a');
