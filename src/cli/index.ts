@@ -5,6 +5,7 @@ import { dispatchCommand } from './commands/index.js';
 import { startTui } from './tui.js';
 import { setNoColor } from './render.js';
 import { resolve } from 'node:path';
+import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { redactSecrets } from '../core/redact.js';
 
@@ -89,7 +90,16 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
   await dispatchCommand(command, args, options);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+let entryPath: string | undefined;
+if (process.argv[1]) {
+  try {
+    entryPath = realpathSync(process.argv[1]);
+  } catch {
+    entryPath = resolve(process.argv[1]);
+  }
+}
+
+if (entryPath && import.meta.url === pathToFileURL(entryPath).href) {
   main().catch(error => {
     process.stderr.write(`Hata: ${redactSecrets((error as Error).message)}\n`);
     process.exitCode = 1;
