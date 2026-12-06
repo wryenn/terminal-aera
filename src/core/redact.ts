@@ -3,6 +3,7 @@ const SECRET_PATTERNS = [
   /\bAIza[A-Za-z0-9_-]{20,}\b/g,
   /\b(?:gsk_|nvapi-|xai-|pplx-|hf_)[A-Za-z0-9._-]{8,}\b/g,
   /\b(?:api[_-]?key|access[_-]?token|token)\s*[:=]\s*['"]?[^\s,'"}&]+/gi,
+  /("(?:token|api[_-]?key|access[_-]?token|secret)"\s*:\s*)"(?:\\.|[^"\\])*"/gi,
   /\bghp_[A-Za-z0-9]{20,}\b/g,
   /\bxox[a-zA-Z]-[A-Za-z0-9-]{8,}\b/g,
   /\bBearer\s+[A-Za-z0-9._~+/-]{8,}\b/gi,

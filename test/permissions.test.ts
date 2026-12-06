@@ -38,6 +38,7 @@ test('credential stores cannot be read or written from any permission profile', 
     ['../keys.json', storePaths.keys],
     ['../core.json', storePaths.core],
     ['../devices.json', storePaths.devices],
+    ['../config.json', storePaths.config],
   ] as const;
   for (const [, path] of stores) await writeFile(path, 'secret');
 
@@ -50,6 +51,8 @@ test('credential stores cannot be read or written from any permission profile', 
 
   await assert.rejects(fsRead({ path: '../keys.json' }, { cwd: workspace, profile: 'full', runId: 'permission-test' }), /AERA kimlik bilgilerine erişim engellendi/);
   await assert.rejects(fsWrite({ path: '../keys.json', content: 'overwrite' }, { cwd: workspace, profile: 'full', runId: 'permission-test' }), /AERA kimlik bilgilerine erişim engellendi/);
+  await assert.rejects(fsRead({ path: '../config.json' }, { cwd: workspace, profile: 'full', runId: 'permission-test' }), /AERA kimlik bilgilerine erişim engellendi/);
+  await assert.rejects(fsWrite({ path: '../config.json', content: 'overwrite' }, { cwd: workspace, profile: 'full', runId: 'permission-test' }), /AERA kimlik bilgilerine erişim engellendi/);
 });
 
 test('fsWrite applies the process umask to workspace files and restrictive modes under AERA_HOME', {
