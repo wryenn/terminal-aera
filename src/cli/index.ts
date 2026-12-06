@@ -103,6 +103,10 @@ if (process.argv[1]) {
 }
 
 if (entryPath && import.meta.url === pathToFileURL(entryPath).href) {
+  process.stdout.on('error', error => {
+    if ((error as NodeJS.ErrnoException).code === 'EPIPE') process.exit(0);
+    throw error;
+  });
   main().catch(error => {
     process.stderr.write(`Hata: ${redactSecrets((error as Error).message)}\n`);
     process.exitCode = 1;
