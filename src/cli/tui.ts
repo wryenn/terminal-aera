@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { createInterface } from 'node:readline/promises';
 import type { ChatMessage } from '../protocol/types.js';
-import { readConfig, writeConfig } from '../store/config.js';
+import { readConfig, updateConfig } from '../store/config.js';
 import { listBots } from '../store/bots.js';
 import { listMemory } from '../store/memory.js';
 import { listSessions } from '../store/history.js';
@@ -106,8 +106,7 @@ export async function startTui(options: TuiOptions = {}): Promise<void> {
             if (!selected) process.stdout.write(yellow(`Model bulunamadı: ${value}\n`));
             else {
               model = selected.id;
-              await writeConfig({ ...config, defaultModel: model });
-              config = await readConfig();
+              config = await updateConfig({ defaultModel: model });
             }
           } else {
             const entries = (config.models ?? []).map(({ id, name }) => ({ id, name }));
@@ -124,8 +123,7 @@ export async function startTui(options: TuiOptions = {}): Promise<void> {
         } else if (command === 'profile') {
           if (value === 'safe' || value === 'standard' || value === 'full') {
             profile = value;
-            config = { ...config, permissions: { ...config.permissions, profile } };
-            await writeConfig(config);
+            config = await updateConfig({ permissions: { profile } });
           }
           process.stdout.write(`Profil: ${profile}\n`);
         } else if (command === 'tools') {
@@ -136,8 +134,7 @@ export async function startTui(options: TuiOptions = {}): Promise<void> {
           }
         } else if (command === 'bot') {
           if (value && bots.some(bot => bot.name === value)) {
-            config = { ...config, activeBot: value };
-            await writeConfig(config);
+            config = await updateConfig({ activeBot: value });
             history[0]!.content = [
               bots.find(bot => bot.name === value)?.prompt,
               memory.length ? `Kullanıcı belleği:\n${memory.join('\n')}` : '',
