@@ -11,7 +11,7 @@ import { runAgent } from '../core/agent.js';
 import { providerFor } from '../providers/index.js';
 import { promptApproval } from './approve.js';
 import { chatOnce } from './commands/chat.js';
-import { clientFor } from './commands/index.js';
+import { clientFor, runCwd } from './commands/index.js';
 import { cyan, gray, green, yellow } from './render.js';
 import { aeraListModels } from '../providers/aera.js';
 import { redactSecrets } from '../core/redact.js';
@@ -163,7 +163,7 @@ export async function startTui(options: TuiOptions = {}): Promise<void> {
               if (options.yes) process.stdout.write(yellow('Uyarı: `--yes` kritik araç çağrılarını otomatik onaylar.\n'));
               const run = await client.createRun({
                 goal: value, model: model || undefined, profile,
-                ...(typeof options.cwd === 'string' ? { cwd: options.cwd } : {}),
+                ...runCwd(client, options.cwd),
               });
               try {
                 for await (const event of client.stream(run.id, controller.signal)) {

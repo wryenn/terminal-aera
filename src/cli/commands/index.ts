@@ -25,6 +25,13 @@ import { syncCommand } from './sync.js';
 
 export type CliOptions = Record<string, string | boolean | string[] | undefined> & { _: string[] };
 
+const localClients = new WeakSet<CoreClient>();
+
+export function runCwd(client: CoreClient, cwd: string | boolean | string[] | undefined): { cwd?: string } {
+  if (localClients.has(client)) return { cwd: resolve(typeof cwd === 'string' ? cwd : process.cwd()) };
+  return typeof cwd === 'string' ? { cwd } : {};
+}
+
 export async function clientFor(options: CliOptions): Promise<CoreClient | undefined> {
   const config = await readConfig();
   if (typeof options.core === 'string') {
@@ -46,6 +53,7 @@ export async function clientFor(options: CliOptions): Promise<CoreClient | undef
     } finally {
       if (timer) clearTimeout(timer);
     }
+    localClients.add(client);
     return client;
   } catch {
     return undefined;
@@ -90,7 +98,7 @@ async function runRemoteAgent(client: CoreClient, goal: string, options: CliOpti
   const run = await client.createRun({
     goal, model: typeof options.model === 'string' ? options.model : undefined,
     profile: profileValue(options.profile),
-    ...(typeof options.cwd === 'string' ? { cwd: options.cwd } : {}),
+    ...runCwd(client, options.cwd),
   });
   let result: string | undefined;
   for await (const event of client.stream(run.id)) {
