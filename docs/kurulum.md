@@ -79,8 +79,10 @@ Anahtar ve ayarlar `~/.aera` altında saklanır. İhtiyacınız varsa önce yede
 ```sh
 npm uninstall -g aera-cli
 rm -f "$PREFIX/bin/aera"
-rm -rf "${AERA_HOME:-$HOME/.aera}"
+rm -rf "$HOME/.aera"
 ```
+
+Özel bir `AERA_HOME` ayarladıysanız, bu klasörün yalnızca AERA tarafından kullanıldığından eminseniz kendiniz silin.
 
 Termux için npm kaldırma komutu paketi, `rm` komutu Termux başlatıcısını kaldırır. Node.js'i başka uygulama kullanmıyorsa ayrıca `pkg uninstall nodejs-lts` çalıştırabilirsiniz. Termux kurulum betiği `.profile` veya `.zshrc` dosyasına PATH satırı eklemez.
 
@@ -203,8 +205,10 @@ rm -f "$HOME/.local/bin/aera"
 İlk satır npm global öneki; ikinci satır npm'in kullanıcı öneki; üçüncü satır tek dosyalı Linux sürümü içindir. Ardından:
 
 ```sh
-rm -rf "${AERA_HOME:-$HOME/.aera}"
+rm -rf "$HOME/.aera"
 ```
+
+Özel bir `AERA_HOME` ayarladıysanız, bu klasörün yalnızca AERA tarafından kullanıldığından eminseniz kendiniz silin.
 
 `AERA_HOME` özel olarak ayarlanmadıysa veriler `$HOME/.aera` içindedir. PATH'e kurulum betiğinin eklediği `PATH="/.../.local/bin:$PATH"` ve `export PATH` satırlarını `.profile` ile varsa `.zshrc` dosyalarından elle silin; diğer PATH satırlarını koruyun. Yeni bir kabuk açın.
 
@@ -300,8 +304,10 @@ rm -f "$HOME/.local/bin/aera"
 Yalnızca kurulum türünüze uygun kaldırma komutunu seçin. Ardından AERA verilerini kaldırın:
 
 ```sh
-rm -rf "${AERA_HOME:-$HOME/.aera}"
+rm -rf "$HOME/.aera"
 ```
+
+Özel bir `AERA_HOME` ayarladıysanız, bu klasörün yalnızca AERA tarafından kullanıldığından eminseniz kendiniz silin.
 
 Betik PATH'e satır eklediyse `.profile` ve `.zshrc` dosyalarındaki `PATH="/.../.local/bin:$PATH"` ile hemen altındaki `export PATH` satırlarını elle silin. Başka PATH ayarlarını koruyun.
 
@@ -391,9 +397,10 @@ $parts = $userPath -split ';' | Where-Object { $_ -and $_.TrimEnd('\') -ne $inst
 Ardından AERA ayarlarını ve anahtarlarını kaldırın:
 
 ```powershell
-$aeraHome = if ([string]::IsNullOrWhiteSpace($env:AERA_HOME)) { Join-Path $HOME '.aera' } else { $env:AERA_HOME }
-Remove-Item -LiteralPath $aeraHome -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item -LiteralPath (Join-Path $HOME '.aera') -Recurse -Force -ErrorAction SilentlyContinue
 ```
+
+Özel bir `AERA_HOME` ayarladıysanız, bu klasörün yalnızca AERA tarafından kullanıldığından eminseniz kendiniz silin.
 
 Yeni PowerShell penceresi açın. Npm global kurulumu kullandıysanız bu kaldırma `npm uninstall -g aera-cli` ile yapılır; `%LOCALAPPDATA%\aera` PATH girdisi npm global kurulum için eklenmez.
 
@@ -477,8 +484,10 @@ Tek dosyalı kurulumu ve kullanıcı PATH girdisini PowerShell üzerinden kaldı
 
 ```cmd
 powershell -NoProfile -Command "$installDir = Join-Path $env:LOCALAPPDATA 'aera'; Remove-Item -LiteralPath $installDir -Recurse -Force -ErrorAction SilentlyContinue; $userPath = [Environment]::GetEnvironmentVariable('Path', 'User'); $parts = $userPath -split ';' | Where-Object { $_ -and $_.TrimEnd('\') -ne $installDir.TrimEnd('\') }; [Environment]::SetEnvironmentVariable('Path', ($parts -join ';'), 'User')"
-powershell -NoProfile -Command "$aeraHome = if ([string]::IsNullOrWhiteSpace($env:AERA_HOME)) { Join-Path $HOME '.aera' } else { $env:AERA_HOME }; Remove-Item -LiteralPath $aeraHome -Recurse -Force -ErrorAction SilentlyContinue"
+powershell -NoProfile -Command "Remove-Item -LiteralPath (Join-Path $env:USERPROFILE '.aera') -Recurse -Force -ErrorAction SilentlyContinue"
 ```
+
+Özel bir `AERA_HOME` ayarladıysanız, bu klasörün yalnızca AERA tarafından kullanıldığından eminseniz kendiniz silin.
 
 Npm global kurulumu için ilk komut `npm uninstall -g aera-cli` yeterlidir. Sonrasında yeni cmd.exe açın.
 
