@@ -52,6 +52,9 @@ async function stdinText(): Promise<string> {
 
 export async function main(argv = process.argv.slice(2)): Promise<void> {
   const parsed = parseCliArgs(argv);
+  if (parsed._[0] === 'device') {
+    throw new Error('`aera device` kaldırıldı: telefon↔PC eşleştirmesi yok. Telefonda web ya da Termux kullanın.');
+  }
   const options = parsed as CliOptions & { __stdin?: string };
   const tuiOptions = {
     model: typeof options.model === 'string' ? options.model : undefined,
