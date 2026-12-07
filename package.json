@@ -1,0 +1,19 @@
+{
+  "name": "aera-cli",
+  "version": "0.2.1",
+  "description": "AERA Terminal: v0.1 `aera update` uyumluluğu için en son sürümü kuran ince paket",
+  "type": "module",
+  "bin": {
+    "aera": "bin/aera.js"
+  },
+  "files": [
+    "bin"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "aera-core": "https://github.com/wryenn/terminal-aera/releases/latest/download/aera-cli.tgz"
+  },
+  "license": "MIT"
+}
