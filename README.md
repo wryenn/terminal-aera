@@ -6,19 +6,15 @@ Aera Hybrid 1, Tucan Flash ve AERA Ultra önceden yüklüdür; kullanmak için A
 
 ## Kurulum
 
-Linux, Kali, Termux ve macOS:
+Platformunuza uygun kurulum, PATH yenileme, doğrulama ve kaldırma adımları:
 
-```sh
-curl -fsSL https://github.com/wryenn/terminal-aera/releases/latest/download/install.sh | sh
-```
-
-macOS'ta önce Node.js 20+ kurun. Termux'ta betik Node.js yoksa veya sürümü eskiyse yükler. İsteğe bağlı Android izinleri için `termux-setup-storage`, Termux araçları için `pkg install -y termux-api` çalıştırın.
-
-Windows PowerShell:
-
-```powershell
-irm https://github.com/wryenn/terminal-aera/releases/latest/download/install.ps1 | iex
-```
+| Ortam | Ayrıntılı kurulum |
+| --- | --- |
+| Termux (Android) | [Termux kurulum kılavuzu](docs/kurulum.md#termux-android) |
+| Linux | [Debian/Ubuntu, Fedora, Arch ve Alpine](docs/kurulum.md#linux) |
+| macOS (zsh) | [macOS kurulum kılavuzu](docs/kurulum.md#macos-zsh) |
+| Windows PowerShell | [PowerShell kurulum kılavuzu](docs/kurulum.md#windows-powershell) |
+| Windows cmd.exe | [Komut İstemi kurulum kılavuzu](docs/kurulum.md#windows-cmdexe) |
 
 ## Temel komutlar
 
