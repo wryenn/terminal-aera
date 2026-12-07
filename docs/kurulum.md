@@ -3,27 +3,17 @@
 ## Linux ve Kali
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/wryenn/terminal-aera/main/scripts/install.sh | sh
+curl -fsSL https://github.com/wryenn/terminal-aera/releases/latest/download/install.sh | sh
 ```
 
-Node.js 20 veya üzeri yüklüyse kurulum npm'i kullanır. Node yoksa veya eskiyse sistem mimarisine uygun GitHub Release ikilisini `~/.local/bin/aera` konumuna indirir. `~/.local/bin` PATH içinde değilse kabuk ayarınıza ekleyin.
-
-Kaynak koddan:
-
-```sh
-git clone https://github.com/wryenn/terminal-aera.git
-cd terminal-aera
-npm ci
-npm run build
-node dist/cli/index.js
-```
+Node.js 20 veya üzeri yüklüyse kurulum en son sürümün npm paketini kullanır. Node yoksa veya eskiyse [AERA Terminal Releases](https://github.com/wryenn/terminal-aera/releases) sayfasındaki Linux ikilisini `~/.local/bin/aera` konumuna indirir. `~/.local/bin` PATH içinde değilse kabuk ayarınıza ekleyin.
 
 ## Windows
 
 PowerShell'de:
 
 ```powershell
-irm https://raw.githubusercontent.com/wryenn/terminal-aera/main/scripts/install.ps1 | iex
+irm https://github.com/wryenn/terminal-aera/releases/latest/download/install.ps1 | iex
 ```
 
 Node.js 20+ npm kurulumu, daha eski/olmayan Node ise kullanıcı profilindeki release ikilisini kullanır.

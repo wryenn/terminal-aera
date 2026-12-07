@@ -2,6 +2,8 @@
 
 # terminal-aera
 
+AERA Terminal'in herkese açık dağıtım deposu. Bu depo yalnız kurulum betiklerini, belgeleri ve [sürüm dosyalarını](https://github.com/wryenn/terminal-aera/releases) içerir.
+
 **AERA için yerel öncelikli TypeScript/Node.js terminal agent'ı.** CLI, Node.js 20+ ile Linux, Kali, Windows ve Termux'ta çalışır. npm kurulumu gerekli çalışma zamanı bağımlılıklarını yükler; yayınlanan tek dosyalı ikililer Node.js kurulumu gerektirmez.
 
 ## Hızlı kurulum
@@ -9,26 +11,26 @@
 ### Linux ve Kali
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/wryenn/terminal-aera/main/scripts/install.sh | sh
+curl -fsSL https://github.com/wryenn/terminal-aera/releases/latest/download/install.sh | sh
 ```
 
-Node.js 20+ varsa betik npm paketini yükler; yoksa veya sürüm eskiyse desteklenen Linux mimarisi için son GitHub Release ikilisini `~/.local/bin/aera` konumuna indirir. `~/.local/bin` PATH içinde değilse terminali yeniden açın veya dizini PATH'e ekleyin.
+Node.js 20+ varsa betik en son sürümün npm paketini yükler; yoksa veya sürüm eskiyse desteklenen Linux mimarisi için ilgili GitHub Release ikilisini `~/.local/bin/aera` konumuna indirir. `~/.local/bin` PATH içinde değilse terminali yeniden açın veya dizini PATH'e ekleyin.
 
 ### Windows
 
 PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/wryenn/terminal-aera/main/scripts/install.ps1 | iex
+irm https://github.com/wryenn/terminal-aera/releases/latest/download/install.ps1 | iex
 ```
 
 Komut İstemi (`cmd.exe`):
 
 ```cmd
-powershell -c "irm https://raw.githubusercontent.com/wryenn/terminal-aera/main/scripts/install.ps1 | iex"
+powershell -c "irm https://github.com/wryenn/terminal-aera/releases/latest/download/install.ps1 | iex"
 ```
 
-Node.js 20+ varsa npm paketi yüklenir; yoksa veya sürüm eskiyse ikili `%LOCALAPPDATA%\aera\aera.exe` konumuna indirilir.
+Node.js 20+ varsa en son sürümün npm paketi yüklenir; yoksa veya sürüm eskiyse ilgili sürümün ikilisi `%LOCALAPPDATA%\aera\aera.exe` konumuna indirilir.
 
 ### Termux
 
@@ -37,55 +39,37 @@ pkg update && pkg install -y nodejs-lts git
 termux-setup-storage
 # Termux araçları gerekiyorsa isteğe bağlı:
 pkg install -y termux-api
-curl -fsSL https://raw.githubusercontent.com/wryenn/terminal-aera/main/scripts/install.sh | sh
+curl -fsSL https://github.com/wryenn/terminal-aera/releases/latest/download/install.sh | sh
 ```
 
 `termux-api` araçları için Android'de Termux:API uygulamasını da yükleyin. API araçlarına ihtiyacınız yoksa bu adımı atlayabilirsiniz.
 
-### npm ile doğrudan kurulum
-
-```sh
-npm i -g github:wryenn/terminal-aera
-```
-
-### Kaynak koddan kurulum
-
-```sh
-git clone https://github.com/wryenn/terminal-aera.git
-cd terminal-aera
-npm ci
-npm run build
-npm link
-```
-
-### Tek dosyalı ikili derleme
-
-Depo kökünde Bun ile derleyin:
-
-```sh
-bun build --compile --target=bun-linux-x64 src/cli/index.ts --outfile aera-linux-x64
-bun build --compile --target=bun-linux-arm64 src/cli/index.ts --outfile aera-linux-arm64
-bun build --compile --target=bun-windows-x64 src/cli/index.ts --outfile aera-win-x64.exe
-```
+Kurulum betiği, Node.js 20+ varsa en son sürümün npm paketini yükler.
 
 ## İlk çalıştırma
 
-Önce bir model ekleyin. API anahtarı isteyen sağlayıcılar için `aera models add` anahtarı gizli olarak ister; anahtar `~/.aera/keys.json` içinde saklanır. Örneğin OpenAI anahtarını gizli isteme yapıştırın ve `gpt-4o` modelini seçin:
+Kurulumdan sonra doğrudan sohbeti açın; AERA modelleri önceden tanımlıdır ve ek ayar ya da API anahtarı gerekmez:
+
+```sh
+aera
+```
+
+Varsayılan model Aera Hybrid 1'dir. İsteğe bağlı olarak kendi sağlayıcınızı ekleyebilirsiniz. API anahtarı isteyen sağlayıcılar anahtarı gizli istemde alır ve `~/.aera/keys.json` içinde saklar:
 
 ```sh
 aera models add
 aera models list
-aera models test gpt-4o
-aera models default openai:gpt-4o
 ```
 
-Otomasyon için sağlayıcı, model ve kategori de belirtilebilir. Komut satırı argümanları yerel süreç listesinde görünebileceğinden mümkünse gizli istemi tercih edin:
+AERA modelleri `https://aerajnt.vercel.app` adresindeki web API'sini kullanır. Uygun olmayan bir model yanıt veremezse, henüz çıktı üretilmemişken sohbet Aera Hybrid 1 ile sürdürülür. Modeller ve kısa adları:
 
-```sh
-aera models add --provider openai --key "$OPENAI_API_KEY" --model gpt-4o --category text
-```
+- `Aera Hybrid 1` — `hybrid` (varsayılan)
+- `Tucan Flash` — `flash`
+- `AERA Ultra` — `ultra`
 
-Yerel Ollama örneği:
+Başka bir AERA sunucusu kullanmak için `aera config set aera.url <url>` veya `AERA_API_URL` ayarlayın.
+
+İsteğe bağlı yerel Ollama örneği:
 
 ```sh
 ollama pull llama3.2
@@ -100,7 +84,7 @@ aera models add --provider aera --model model-id --category text
 aera models list
 ```
 
-`--category` değeri `text`, `image` veya `audio` olabilir. Ekleme sırasında sağlayıcıdan erişilebilen modeller taranır; model adı elle de verilebilir. `aera models default <ad>` varsayılan modeli değiştirir, `aera models remove <ad>` kayıtlı bir modeli kaldırır.
+`--category` değeri `text`, `image` veya `audio` olabilir. Ekleme sırasında sağlayıcıdan erişilebilen modeller taranır; model adı elle de verilebilir. `aera models default <ad>` varsayılan modeli değiştirir, `aera models remove <ad>` kayıtlı bir modeli kaldırır. Hazır AERA modelleri kaldırılamaz.
 
 ## Günlük kullanım
 
@@ -119,7 +103,9 @@ Standart girdiyi bağlam olarak aktarabilirsiniz:
 printf '%s\n' "Buraya özetlenecek metin gelir." | aera chat "Bu metni üç maddede özetle"
 ```
 
-Etkileşimli TUI'de `/model`, `/agent`, `/profile`, `/tools`, `/bot`, `/memory`, `/history`, `/clear`, `/help` ve `/exit` komutları bulunur. `--model <ad>` ile model, `--bot <ad>` ile bot seçilebilir. `--json` makine tarafından okunabilir çıktı verir; `--no-color` renkleri kapatır.
+Etkileşimli TUI'de `/model`, `/ultra`, `/web`, `/ozet`, `/rapor <konu>`, `/yeni`, `/kaydet [dosya]`, `/durum`, `/agent`, `/profile`, `/tools`, `/bot`, `/memory`, `/history`, `/clear`, `/help` ve `/exit` komutları bulunur. `/model` numara, ad, kimlik veya kısa adla model seçer; `/ozet` web kaynaklı günlük özet, `/rapor` web araması ve Ultra ile rapor hazırlar. `/kaydet` son yanıtı Markdown dosyasına yazar; `/durum` AERA API bağlantısını ve modları gösterir. `--model <ad>` ile model, `--bot <ad>` ile bot seçilebilir. `--json` makine tarafından okunabilir çıktı verir; `--no-color` renkleri kapatır.
+
+Web aramasını bir istek için `aera chat --web "soru"` veya `aera --web "soru"` ile açın; TUI içinde `/web` kalıcı tercihi değiştirir.
 
 ### Ultra yanıt modu
 
@@ -219,7 +205,7 @@ aera update
 aera update --run
 ```
 
-`status` ortamı, profili, Core'u ve modelleri özetler. `doctor` kurulum, izinler, sağlayıcı bağlantısı ve Core'u denetler. `update` güncelleme komutunu gösterir; `--run` npm paketini GitHub'dan yüklemeyi dener. Release ikilisiyle kurulum yaptıysanız yeni ikiliyi [GitHub Releases](https://github.com/wryenn/terminal-aera/releases/latest) sayfasından indirin.
+`status` ortamı, profili, Core'u ve modelleri özetler. `doctor` kurulum, izinler, sağlayıcı bağlantısı ve Core'u denetler. `update` güncelleme komutunu gösterir; `--run` en son sürümün npm paketini yükler. Release ikilisiyle kurulum yaptıysanız yeni ikiliyi [AERA Terminal Releases](https://github.com/wryenn/terminal-aera/releases) sayfasındaki `terminal-v*` sürümlerinden indirin.
 
 Ayrı bir `aera uninstall` komutu yoktur. npm ile kurulduysa Linux, Windows veya Termux'ta:
 
@@ -262,14 +248,3 @@ Core varsayılan olarak loopback'te dinler ve sağlık kontrolü dışındaki is
 - [Kurulum](docs/kurulum.md)
 - [Termux](docs/termux.md)
 - [Güvenlik modeli](docs/guvenlik.md)
-
-## Geliştirme
-
-```sh
-npm ci
-npm run lint
-npm test
-npm run build
-```
-
-MIT lisansı.

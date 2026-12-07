@@ -12,7 +12,7 @@ pkg install -y termux-api
 Termux API araçlarını kullanacaksanız Android'de Termux:API uygulamasını da yükleyin. Ardından:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/wryenn/terminal-aera/main/scripts/install.sh | sh
+curl -fsSL https://github.com/wryenn/terminal-aera/releases/latest/download/install.sh | sh
 aera models add
 aera
 ```
