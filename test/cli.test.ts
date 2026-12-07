@@ -78,6 +78,79 @@ test('CLI persists Ultra mode through config set ultra on|off', async () => {
   }
 });
 
+test('run list workspace files dispatches to the agent', async () => {
+  const isolatedHome = await mkdtemp(join(tmpdir(), 'aera-cli-run-goal-'));
+  let providerCalls = 0;
+  let requestBody: Record<string, unknown> | undefined;
+  const provider = createServer(async (request, response) => {
+    providerCalls++;
+    let body = '';
+    for await (const chunk of request) body += chunk.toString();
+    requestBody = JSON.parse(body) as Record<string, unknown>;
+    response.writeHead(200, { 'content-type': 'text/event-stream' });
+    const delta = { choices: [{ delta: { content: JSON.stringify({ final: 'Agent dispatched' }) } }] };
+    response.end(`data: ${JSON.stringify(delta)}\n\ndata: [DONE]\n\n`);
+  });
+  provider.listen(0, '127.0.0.1');
+  await once(provider, 'listening');
+  const address = provider.address();
+  assert.ok(address && typeof address === 'object');
+
+  try {
+    await writeFile(join(isolatedHome, 'config.json'), JSON.stringify({
+      defaultModel: 'sentinel',
+      models: [{
+        id: 'sentinel',
+        name: 'sentinel',
+        provider: 'openai',
+        category: 'text',
+        model: 'sentinel',
+        baseUrl: `http://127.0.0.1:${address.port}/v1`,
+      }],
+    }));
+    const result = await runCli(
+      ['run', 'list', 'workspace', 'files'],
+      { ...process.env, AERA_HOME: isolatedHome },
+    );
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /Agent dispatched/);
+    assert.equal(providerCalls, 1);
+    const messages = requestBody?.messages as Array<{ role: string; content: string }>;
+    assert.ok(messages.some(message => message.role === 'user' && message.content.includes('Görev: list workspace files')));
+  } finally {
+    await new Promise<void>((resolveClose, reject) => {
+      provider.close(error => error ? reject(error) : resolveClose());
+    });
+    await rm(isolatedHome, { recursive: true, force: true });
+  }
+});
+
+test('run list and run show with an id retain run-management behavior', async () => {
+  const isolatedHome = await mkdtemp(join(tmpdir(), 'aera-cli-run-management-'));
+  const previousHome = process.env.AERA_HOME;
+  process.env.AERA_HOME = isolatedHome;
+  try {
+    const { createRun } = await import('../src/store/runs.js');
+    const savedRun = await createRun({
+      goal: 'saved run', profile: 'standard', cwd: isolatedHome,
+    });
+    const env = { ...process.env, AERA_HOME: isolatedHome };
+
+    const listed = await runCli(['run', 'list'], env);
+    assert.equal(listed.status, 0, listed.stderr);
+    assert.match(listed.stdout, new RegExp(savedRun.id));
+
+    const shown = await runCli(['run', 'show', savedRun.id], env);
+    assert.equal(shown.status, 0, shown.stderr);
+    const data = JSON.parse(shown.stdout) as { run: { id: string } };
+    assert.equal(data.run.id, savedRun.id);
+  } finally {
+    if (previousHome === undefined) delete process.env.AERA_HOME;
+    else process.env.AERA_HOME = previousHome;
+    await rm(isolatedHome, { recursive: true, force: true });
+  }
+});
+
 test('removed Core flags fail instead of being treated as prompt input', () => {
   const result = spawnSync(process.execPath, ['--import', 'tsx', entry, 'run', 'list', '--core', '1.2.3.4'], { encoding: 'utf8' });
   assert.notEqual(result.status, 0);

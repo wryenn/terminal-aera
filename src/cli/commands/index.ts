@@ -402,9 +402,12 @@ export async function dispatchCommand(command: string, args: string[], options: 
     return client ? runRemoteAgent(client, goal, options) : runLocalAgent(goal, options);
   }
   if (command === 'run') {
-    const managementActions = new Set(['list', 'show', 'watch', 'approve', 'deny', 'cancel', 'rollback']);
     if (args[0] === 'agent') return dispatchCommand('agent', args.slice(1), options);
-    if (args.length && !managementActions.has(args[0]!)) return dispatchCommand('agent', args, options);
+    const [action] = args;
+    const isManagementAction = action === 'list'
+      ? args.length === 1
+      : ['show', 'watch', 'approve', 'deny', 'cancel', 'rollback'].includes(action ?? '') && args.length === 2;
+    if (!isManagementAction) return dispatchCommand('agent', args, options);
     return runCommand(args, options);
   }
   if (command === 'tools') return toolsCommand(args, options);
