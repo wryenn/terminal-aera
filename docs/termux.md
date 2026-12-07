@@ -19,4 +19,4 @@ aera
 
 Uzun görevlerde Android'in uygulamayı uyutmasını önlemek için `termux-wake-lock`, iş bitince `termux-wake-unlock` kullanın. `termux-camera-photo` ve `termux_location` gibi hassas araçlar her çağrıda onay ister. Storage erişimi için `termux-setup-storage` çalıştırın ve Android izinlerini onaylayın.
 
-Termux cihazını bilgisayardaki Core'a bağlamak için bilgisayarda `aera device pair`, sonra verilen `aera device connect <host:port> --token ...` komutunu çalıştırın. Aynı ağdaki LAN adresi, Tailscale IP veya SSH tüneli kullanılabilir.
+Termux içindeki AERA terminali bağımsız çalışır. Core kullanılırsa aynı telefonda `127.0.0.1` üzerinden erişilir.

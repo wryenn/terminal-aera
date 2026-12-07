@@ -13,6 +13,5 @@ export const storePaths = {
   core: join(AERA_HOME, 'core.json'),
   corePid: join(AERA_HOME, 'core.pid'),
   coreLog: join(AERA_HOME, 'core.log'),
-  devices: join(AERA_HOME, 'devices.json'),
   sync: join(AERA_HOME, 'sync.json'),
 };

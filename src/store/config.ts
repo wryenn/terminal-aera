@@ -16,7 +16,7 @@ export interface AeraConfig {
     keyName?: string;
   }>;
   aera?: { url?: string };
-  core?: { url?: string; token?: string; name?: string; allowedOrigins?: string[] };
+  core?: { allowedOrigins?: string[] };
   mcp?: Record<string, { command: string; args?: string[]; env?: Record<string, string> }>;
   permissions?: { profile?: 'safe' | 'standard' | 'full' };
   [key: string]: unknown;

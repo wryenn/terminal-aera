@@ -37,7 +37,6 @@ test('credential stores cannot be read or written from any permission profile', 
   const stores = [
     ['../keys.json', storePaths.keys],
     ['../core.json', storePaths.core],
-    ['../devices.json', storePaths.devices],
     ['../config.json', storePaths.config],
   ] as const;
   for (const [, path] of stores) await writeFile(path, 'secret');

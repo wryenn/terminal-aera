@@ -54,7 +54,7 @@ export async function resolveWorkspacePath(input: string, cwd: string, profile: 
   const target = resolve(cwd, input);
   const root = await realpath(cwd);
   const canonical = await canonicalCandidate(target);
-  const protectedPaths = await Promise.all([storePaths.keys, storePaths.core, storePaths.devices, storePaths.config]
+  const protectedPaths = await Promise.all([storePaths.keys, storePaths.core, storePaths.config]
     .map(path => canonicalCandidate(resolve(path))));
   if (protectedPaths.some(path => canonical === path || within(path, canonical))) {
     throw new Error('AERA kimlik bilgilerine erişim engellendi');

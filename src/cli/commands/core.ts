@@ -2,10 +2,9 @@ import { openSync, closeSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { CoreClient } from '../../protocol/client.js';
-import { readConfig } from '../../store/config.js';
 import { storePaths } from '../../store/paths.js';
 import { writeJson } from '../../store/files.js';
-import { ensureCoreCredentials, getLanAddresses } from '../../daemon/server.js';
+import { ensureCoreCredentials } from '../../daemon/server.js';
 import { gray, green, yellow } from '../render.js';
 
 type Flags = Record<string, string | boolean | string[] | undefined>;
@@ -46,19 +45,17 @@ async function waitReady(baseUrl: string, token: string): Promise<boolean> {
 
 export async function coreCommand(args: string[], flags: Flags): Promise<void> {
   const [action] = args;
-  const config = await readConfig();
   const credentials = await ensureCoreCredentials();
   const port = Number(flags.port ?? credentials.port ?? 7788);
-  const host = flags.lan ? '0.0.0.0' : '127.0.0.1';
-  const baseUrl = config.core?.url ?? `http://127.0.0.1:${port}`;
-  const token = config.core?.token ?? credentials.token;
+  const baseUrl = `http://127.0.0.1:${port}`;
+  const token = credentials.token;
 
   if (action === 'serve') {
     const { createCoreServer } = await import('../../daemon/server.js');
-    const server = await createCoreServer({ host, port });
+    const server = await createCoreServer({ port });
     await persistCorePort(server.port);
     await writeFile(storePaths.corePid, `${process.pid}\n`, { mode: 0o600 });
-    process.stdout.write(`Core çalışıyor: http://${host}:${server.port}\n`);
+    process.stdout.write(`Core çalışıyor: http://127.0.0.1:${server.port}\n`);
     await new Promise<void>(resolve => {
       process.once('SIGINT', resolve);
       process.once('SIGTERM', resolve);
@@ -76,14 +73,14 @@ export async function coreCommand(args: string[], flags: Flags): Promise<void> {
     const entry = process.argv[1];
     if (!entry) throw new Error('CLI giriş dosyası bulunamadı');
     const fd = openSync(storePaths.coreLog, 'a');
-    const child = spawn(process.execPath, [...process.execArgv, entry, 'core', 'serve', ...(flags.lan ? ['--lan'] : []), '--port', String(port)], {
+    const child = spawn(process.execPath, [...process.execArgv, entry, 'core', 'serve', '--port', String(port)], {
       detached: true, windowsHide: true, stdio: ['ignore', fd, fd],
     });
     child.unref();
     closeSync(fd);
     if (!child.pid) throw new Error('Core işlemi başlatılamadı');
     await writeFile(storePaths.corePid, `${child.pid}\n`, { mode: 0o600 });
-    const url = flags.lan ? `http://127.0.0.1:${port}` : `http://127.0.0.1:${port}`;
+    const url = `http://127.0.0.1:${port}`;
     if (!await waitReady(url, credentials.token)) {
       process.stdout.write(yellow('Core başlatıldı ancak henüz yanıt vermiyor; `aera core logs` ile kontrol edin.\n'));
       return;
@@ -122,7 +119,7 @@ export async function coreCommand(args: string[], flags: Flags): Promise<void> {
     return;
   }
   if (!action) {
-    process.stdout.write('Kullanım: aera core start|stop|status|logs|serve [--lan]\n');
+    process.stdout.write('Kullanım: aera core start|stop|status|logs|serve [--port <port>]\n');
     return;
   }
   throw new Error(`Bilinmeyen Core komutu: ${action}`);

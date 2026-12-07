@@ -166,9 +166,9 @@ aera config path
 
 `aera tools` bulunduğunuz ortam ve izin profiline göre kullanılabilir araçları gösterir; `info` tek bir aracın ayrıntısını verir. `aera bots remove <ad>` botu siler. `aera memory export` belleği dışa aktarır. `aera config edit` yapılandırma dosyasını varsayılan editörle açar.
 
-## Core ve cihazlar
+## Core
 
-Core varsayılan olarak `127.0.0.1:7788` üzerinde dinler. Temel yönetim:
+Core yerel olarak çalışır ve yalnızca `127.0.0.1` adresinde dinler. Temel yönetim:
 
 ```sh
 aera core start
@@ -177,32 +177,14 @@ aera core logs
 aera core stop
 ```
 
-LAN erişimi ve özel port için:
+İsteğe bağlı olarak yerel portu seçebilirsiniz:
 
 ```sh
-aera core start --lan --port 7788
+aera core start --port 8787
+aera core serve --port 8787
 ```
 
-`aera core serve --lan --port 7788` Core'u ön planda çalıştırır. Durdurmak için `Ctrl+C` kullanın. LAN erişimini yalnızca güvenilir ağlarda açın.
-
-### PC ile telefonu LAN üzerinden eşleştirme
-
-1. PC'de Core'u LAN arayüzünde başlatın: `aera core start --lan`.
-2. PC'de tek seferlik cihaz kimlik bilgisini üretin: `aera device pair --name pc`.
-3. PC'nin verdiği LAN adresini ve token'ı telefonda kullanın:
-
-   ```sh
-   aera device connect 192.168.1.20:7788 --token <PC'de-verilen-token> --name telefon
-   ```
-
-4. `aera device list` ile eşleşen cihazları, `aera device revoke <ad>` ile erişimi yönetebilirsiniz.
-
-Tailscale kullanıyorsanız `host:port` yerine PC'nin Tailscale IP adresini verin; iki cihazın da aynı tailnet'te olduğundan emin olun. SSH tüneli için telefonda/istemcide tüneli açık tutun, ardından yerel uca bağlanın:
-
-```sh
-ssh -N -L 7788:127.0.0.1:7788 user@pc
-aera device connect 127.0.0.1:7788 --token <PC'de-verilen-token> --name telefon
-```
+`aera core serve --port 8787` Core'u ön planda çalıştırır. Durdurmak için `Ctrl+C` kullanın. Core her zaman yalnızca bu makineden erişilebilir.
 
 ## Şifreli sync
 
@@ -268,8 +250,6 @@ Core varsayılan olarak loopback'te dinler ve sağlık kontrolü dışındaki is
 - [Kurulum](docs/kurulum.md)
 - [Termux](docs/termux.md)
 - [Güvenlik modeli](docs/guvenlik.md)
-- [Core ve eşleştirme](docs/core-ve-eslestirme.md)
-- [React Native](docs/react-native.md)
 
 ## Geliştirme
 

@@ -22,8 +22,6 @@ export interface TuiOptions {
   bot?: string;
   profile?: string;
   yes?: boolean;
-  core?: string;
-  token?: string;
   cwd?: string;
 }
 
@@ -158,7 +156,7 @@ export async function startTui(options: TuiOptions = {}): Promise<void> {
           activeController = controller;
           try {
             const client = await clientFor({
-              _: [], core: options.core, token: options.token,
+              _: [],
             });
             if (client) {
               if (options.yes) process.stdout.write(yellow('Uyarı: `--yes` kritik araç çağrılarını otomatik onaylar.\n'));

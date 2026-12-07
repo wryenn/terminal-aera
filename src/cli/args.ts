@@ -16,13 +16,9 @@ const options = {
   local: { type: 'string' },
   'base-url': { type: 'string' },
   category: { type: 'string' },
-  core: { type: 'string' },
-  token: { type: 'string' },
-  name: { type: 'string' },
   'include-keys': { type: 'boolean' },
   run: { type: 'boolean' },
   port: { type: 'string' },
-  lan: { type: 'boolean' },
 } as const;
 
 export type CliOptions = Record<string, string | boolean | string[] | undefined> & { _: string[] };

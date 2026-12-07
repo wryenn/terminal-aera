@@ -27,7 +27,6 @@ Komutlar:
   memory list|add|forget|export
   config get|set|edit|path
   core start|stop|status|logs|serve
-  device pair|list|revoke|connect <adres>
   sync export|import|status
   status                    Ortam, yetenek seviyesi, Core, modeller
   doctor                    Kurulum ve izin sorunlarını teşhis eder
@@ -37,12 +36,12 @@ Genel seçenekler:
   -m, --model <ad>    -p, --profile <profil>    --cwd <klasör>
   --json              --no-color                -y, --yes
   --provider <id> --key <anahtar> --category text|image|audio --base-url <url>
-  --local ollama|lmstudio|llamacpp|vllm|jan --include-keys --lan --core <url>
+  --local ollama|lmstudio|llamacpp|vllm|jan --include-keys
   -v, --version       -h, --help`;
 
 const COMMANDS = new Set([
   'chat', 'agent', 'run', 'tools', 'models', 'bots', 'history', 'memory', 'config', 'core',
-  'device', 'sync', 'status', 'doctor', 'update',
+  'sync', 'status', 'doctor', 'update',
 ]);
 
 async function stdinText(): Promise<string> {
@@ -59,8 +58,6 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
     bot: typeof options.bot === 'string' ? options.bot : undefined,
     profile: typeof options.profile === 'string' ? options.profile : undefined,
     yes: Boolean(options.yes),
-    core: typeof options.core === 'string' ? options.core : undefined,
-    token: typeof options.token === 'string' ? options.token : undefined,
     cwd: typeof options.cwd === 'string' ? options.cwd : undefined,
   };
   setNoColor(Boolean(options['no-color']));

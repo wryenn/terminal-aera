@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createConnection } from 'node:net';
-import { mkdtemp, readFile } from 'node:fs/promises';
+import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -9,13 +9,12 @@ const home = await mkdtemp(join(tmpdir(), 'aera-daemon-'));
 process.env.AERA_HOME = home;
 const { createCoreServer } = await import('../src/daemon/server.js');
 const { writeConfig } = await import('../src/store/config.js');
-const { isDeviceToken, pairDevice, revokeDevice } = await import('../src/core/devices.js');
 const { appendRunEvent, writeRun } = await import('../src/store/runs.js');
 const { CoreClient } = await import('../src/protocol/client.js');
 
 test('Core leaves only health open and protects other endpoints with a Bearer token', async t => {
   await writeConfig({ permissions: { profile: 'standard' }, core: { allowedOrigins: ['https://app.example'] } });
-  const server = await createCoreServer({ host: '127.0.0.1', port: 0, token: 'test-token' });
+  const server = await createCoreServer({ port: 0, token: 'test-token' });
   t.after(async () => server.close());
   const url = `http://127.0.0.1:${server.port}`;
   const health = await fetch(`${url}/health`);
@@ -52,7 +51,6 @@ test('Core leaves only health open and protects other endpoints with a Bearer to
 test('Core prevents a run from exceeding its configured permission profile', async t => {
   await writeConfig({ permissions: { profile: 'standard' } });
   const server = await createCoreServer({
-    host: '127.0.0.1',
     port: 0,
     token: 'test-token',
     runExecutor: async run => run,
@@ -71,7 +69,6 @@ test('Core prevents a run from exceeding its configured permission profile', asy
 test('Core caps runs against the current permission profile after startup', async t => {
   await writeConfig({ permissions: { profile: 'full' } });
   const server = await createCoreServer({
-    host: '127.0.0.1',
     port: 0,
     token: 'test-token',
     runExecutor: async run => run,
@@ -91,7 +88,6 @@ test('Core caps runs against the current permission profile after startup', asyn
 
 test('Core streams persisted approval events and accepts a remote decision', async t => {
   const server = await createCoreServer({
-    host: '127.0.0.1',
     port: 0,
     token: 'test-token',
     runExecutor: async (run, callbacks) => {
@@ -126,21 +122,9 @@ test('Core streams persisted approval events and accepts a remote decision', asy
   await events.return(undefined);
 });
 
-test('device tokens are stored hashed and can be revoked', async () => {
-  const paired = await pairDevice('test phone');
-  assert.match(paired.code, /^\d{6}$/);
-  assert.equal(await isDeviceToken(paired.token), true);
-  const stored = await readFile(join(home, 'devices.json'), 'utf8');
-  assert.ok(!stored.includes(paired.token));
-  assert.ok(stored.includes(paired.device.tokenHash));
-  await revokeDevice('test phone');
-  assert.equal(await isDeviceToken(paired.token), false);
-});
-
 test('Core executes the original goal while storing a redacted copy', async t => {
   let executedGoal = '';
   const server = await createCoreServer({
-    host: '127.0.0.1',
     port: 0,
     token: 'test-token',
     runExecutor: async run => { executedGoal = run.goal; return run; },

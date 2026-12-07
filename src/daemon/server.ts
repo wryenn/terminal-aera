@@ -1,7 +1,6 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
-import { networkInterfaces } from 'node:os';
 import { EventEmitter } from 'node:events';
 import { createRun, getRun, getRunEvents, listRuns, writeRun } from '../store/runs.js';
 import { readConfig } from '../store/config.js';
@@ -14,7 +13,6 @@ import { RunEvents } from '../core/events.js';
 import { appendRunEvent } from '../store/runs.js';
 import { runAgent, type ApprovalDecision } from '../core/agent.js';
 import { providerFor } from '../providers/index.js';
-import { isDeviceToken } from '../core/devices.js';
 import { redactSecrets } from '../core/redact.js';
 import type { Run, RunEvent } from '../protocol/types.js';
 import type { PermissionProfile } from '../core/permissions.js';
@@ -22,12 +20,10 @@ import type { PermissionProfile } from '../core/permissions.js';
 interface CoreCredentials {
   token: string;
   port?: number;
-  host?: string;
 }
 
 export interface CoreServerOptions {
   port?: number;
-  host?: string;
   token?: string;
   runExecutor?: (run: Run, callbacks: {
     approve: (call: { callId: string; tool: string; args: Record<string, unknown> }) => Promise<ApprovalDecision>;
@@ -45,10 +41,11 @@ export interface CoreServerHandle {
 
 export async function ensureCoreCredentials(): Promise<CoreCredentials> {
   try {
-    return JSON.parse(await readFile(storePaths.core, 'utf8')) as CoreCredentials;
+    const credentials = JSON.parse(await readFile(storePaths.core, 'utf8')) as CoreCredentials;
+    return { token: credentials.token, port: credentials.port };
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
-    const credentials = { token: randomBytes(32).toString('base64url'), port: 7788, host: '127.0.0.1' };
+    const credentials = { token: randomBytes(32).toString('base64url'), port: 7788 };
     await writeJson(storePaths.core, credentials);
     return credentials;
   }
@@ -91,20 +88,9 @@ function capProfile(requested: unknown, maximum: PermissionProfile): PermissionP
   return rank[candidate] <= rank[maximum] ? candidate : maximum;
 }
 
-function lanAddresses(): string[] {
-  return Object.values(networkInterfaces()).flatMap(items => (items ?? [])
-    .filter(item => item.family === 'IPv4' && !item.internal)
-    .map(item => item.address));
-}
-
-export function getLanAddresses(): string[] {
-  return lanAddresses();
-}
-
 export async function createCoreServer(options: CoreServerOptions = {}): Promise<CoreServerHandle> {
   const credentials = await ensureCoreCredentials();
   const token = options.token ?? credentials.token;
-  const host = options.host ?? '127.0.0.1';
   const events = new Map<string, EventEmitter>();
   const controllers = new Map<string, AbortController>();
   const pendingApprovals = new Map<string, { callId: string; resolve: (decision: ApprovalDecision) => void }>();
@@ -149,7 +135,7 @@ export async function createCoreServer(options: CoreServerOptions = {}): Promise
         return;
       }
       const supplied = clientToken(request);
-      const authenticated = safeEqual(supplied, token) || await isDeviceToken(supplied);
+      const authenticated = safeEqual(supplied, token);
       if (!authenticated) {
         json(response, 401, { error: 'Yetkisiz' });
         return;
@@ -157,7 +143,7 @@ export async function createCoreServer(options: CoreServerOptions = {}): Promise
       if (request.method === 'GET' && url.pathname === '/status') {
         const address = server.address();
         const boundPort = address && typeof address === 'object' ? address.port : options.port ?? 7788;
-        json(response, 200, { ok: true, host, port: boundPort, runs: (await listRuns()).length });
+        json(response, 200, { ok: true, host: '127.0.0.1', port: boundPort, runs: (await listRuns()).length });
         return;
       }
       if (request.method === 'GET' && url.pathname === '/capabilities') {
@@ -274,7 +260,7 @@ export async function createCoreServer(options: CoreServerOptions = {}): Promise
 
   await new Promise<void>((resolve, reject) => {
     server.once('error', reject);
-    server.listen(options.port ?? credentials.port ?? 7788, host, () => {
+    server.listen(options.port ?? credentials.port ?? 7788, '127.0.0.1', () => {
       server.removeListener('error', reject);
       resolve();
     });
@@ -317,10 +303,10 @@ async function streamRun(response: ServerResponse, runId: string, emitter?: Even
   else response.on('close', () => emitter?.off('event', listener));
 }
 
-export async function coreServerFromCli(lan = false): Promise<CoreServerHandle> {
+export async function coreServerFromCli(): Promise<CoreServerHandle> {
   const credentials = await ensureCoreCredentials();
-  const handle = await createCoreServer({ host: lan ? '0.0.0.0' : '127.0.0.1', port: credentials.port ?? 7788 });
-  const updated = { ...credentials, host: lan ? '0.0.0.0' : '127.0.0.1', port: handle.port };
+  const handle = await createCoreServer({ port: credentials.port ?? 7788 });
+  const updated = { token: credentials.token, port: handle.port };
   await writeFile(storePaths.core, `${JSON.stringify(updated, null, 2)}\n`, { mode: 0o600 });
   await writeFile(storePaths.corePid, `${process.pid}\n`, { mode: 0o600 });
   return handle;

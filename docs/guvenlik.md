@@ -20,4 +20,4 @@ Anahtarlar `keys.json` içinde tutulur, terminale basılmaz. Run olaylarına ve 
 
 ## Core
 
-Core varsayılan olarak yalnızca `127.0.0.1:7788` üzerinde dinler. Uzak erişim için `--lan` ile bağlanın ve Bearer token kullanın. `GET /health` dışında tüm uç noktalar doğrulanır. CORS yalnızca `config.core.allowedOrigins` listesindeki origin'lere açılır. Token'ı parola gibi saklayın; kaybolursa `core.json` dosyasını güvenli biçimde yenileyin ve cihaz token'larını iptal edin.
+Core yalnızca `127.0.0.1` üzerinde dinler. `GET /health` dışında tüm uç noktalar Bearer token ister. CORS yalnızca `config.core.allowedOrigins` listesindeki origin'lere açılır. Token'ı parola gibi saklayın; kaybolursa Core'u durdurup `core.json` dosyasını güvenli biçimde yenileyin.

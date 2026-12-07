@@ -11,7 +11,7 @@ const entry = resolve('src/cli/index.ts');
 test('CLI help exposes the required command groups', () => {
   const result = spawnSync(process.execPath, ['--import', 'tsx', entry, '--help'], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
-  for (const command of ['models', 'agent', 'core', 'device', 'sync', 'doctor', 'history', 'update']) assert.ok(result.stdout.includes(command));
+  for (const command of ['models', 'agent', 'core', 'sync', 'doctor', 'history', 'update']) assert.ok(result.stdout.includes(command));
 });
 
 test('CLI status works with isolated storage and explains AERA configuration', async () => {

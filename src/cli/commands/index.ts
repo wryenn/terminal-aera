@@ -20,7 +20,6 @@ import { green, gray, red, yellow } from '../render.js';
 import { chatOnce } from './chat.js';
 import { modelsCommand } from './models.js';
 import { coreCommand } from './core.js';
-import { deviceCommand } from './device.js';
 import { syncCommand } from './sync.js';
 
 export type CliOptions = Record<string, string | boolean | string[] | undefined> & { _: string[] };
@@ -32,15 +31,7 @@ export function runCwd(client: CoreClient, cwd: string | boolean | string[] | un
   return typeof cwd === 'string' ? { cwd } : {};
 }
 
-export async function clientFor(options: CliOptions): Promise<CoreClient | undefined> {
-  const config = await readConfig();
-  if (typeof options.core === 'string') {
-    const url = options.core.startsWith('http') ? options.core : `http://${options.core}`;
-    const token = typeof options.token === 'string' ? options.token : config.core?.token;
-    if (!token) throw new Error('--core için --token veya `aera device connect` gerekli');
-    return new CoreClient(url, token);
-  }
-  if (config.core?.url && config.core.token) return new CoreClient(config.core.url, config.core.token);
+export async function clientFor(_options: CliOptions): Promise<CoreClient | undefined> {
   try {
     const coreConfig = JSON.parse(await readFile(storePaths.core, 'utf8')) as { token: string; port?: number };
     const client = new CoreClient(`http://127.0.0.1:${coreConfig.port ?? 7788}`, coreConfig.token);
@@ -406,7 +397,6 @@ export async function dispatchCommand(command: string, args: string[], options: 
   if (command === 'memory') return memoryCommand(args);
   if (command === 'config') return configCommand(args);
   if (command === 'core') return coreCommand(args, options);
-  if (command === 'device') return deviceCommand(args, options);
   if (command === 'sync') return syncCommand(args, options);
   if (command === 'status') return showStatus(Boolean(options.json));
   if (command === 'doctor') return doctorCommand();
