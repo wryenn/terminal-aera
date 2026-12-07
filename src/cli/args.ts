@@ -8,6 +8,7 @@ const options = {
   profile: { type: 'string', short: 'p' },
   cwd: { type: 'string' },
   json: { type: 'boolean' },
+  ultra: { type: 'boolean' },
   'no-color': { type: 'boolean' },
   yes: { type: 'boolean', short: 'y' },
   'max-steps': { type: 'string' },

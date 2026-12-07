@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
@@ -26,6 +26,7 @@ test('CLI help exposes the required command groups', () => {
   const result = spawnSync(process.execPath, ['--import', 'tsx', entry, '--help'], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
   for (const command of ['models', 'agent', 'core', 'sync', 'doctor', 'history', 'update']) assert.ok(result.stdout.includes(command));
+  assert.match(result.stdout, /--ultra/);
 });
 
 test('CLI status works with isolated storage and explains AERA configuration', async () => {
@@ -50,8 +51,30 @@ test('CLI parses common options without external dependencies', () => {
   assert.deepEqual(parseCliArgs(['chat', 'hello', '--bot', 'concise']), {
     bot: 'concise', _: ['chat', 'hello'],
   });
+  assert.deepEqual(parseCliArgs(['agent', 'task', '--ultra']), {
+    ultra: true, _: ['agent', 'task'],
+  });
   for (const flag of ['--core', '--token', '--lan']) {
     assert.throws(() => parseCliArgs(['run', 'list', flag, 'value']), /--core\/--token\/--lan kaldırıldı: Core yalnız bu bilgisayarda \(127\.0\.0\.1\) çalışır\./);
+  }
+});
+
+test('CLI persists Ultra mode through config set ultra on|off', async () => {
+  const isolatedHome = await mkdtemp(join(tmpdir(), 'aera-cli-ultra-'));
+  const env = { ...process.env, AERA_HOME: isolatedHome };
+  try {
+    const enabled = await runCli(['config', 'set', 'ultra', 'on'], env);
+    assert.equal(enabled.status, 0, enabled.stderr);
+    assert.match(enabled.stdout, /Ultra açık/);
+    const enabledConfig = JSON.parse(await readFile(join(isolatedHome, 'config.json'), 'utf8')) as { responseMode: string };
+    assert.equal(enabledConfig.responseMode, 'ultra');
+
+    const disabled = await runCli(['config', 'set', 'ultra', 'off'], env);
+    assert.equal(disabled.status, 0, disabled.stderr);
+    const disabledConfig = JSON.parse(await readFile(join(isolatedHome, 'config.json'), 'utf8')) as { responseMode: string };
+    assert.equal(disabledConfig.responseMode, 'normal');
+  } finally {
+    await rm(isolatedHome, { recursive: true, force: true });
   }
 });
 

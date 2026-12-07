@@ -86,6 +86,30 @@ test('Core caps runs against the current permission profile after startup', asyn
   assert.equal(run.profile, 'safe');
 });
 
+test('Core run creation uses an explicit or configured response mode', async t => {
+  await writeConfig({ permissions: { profile: 'standard' }, responseMode: 'ultra' });
+  const server = await createCoreServer({
+    port: 0,
+    token: 'test-token',
+    runExecutor: async run => run,
+  });
+  t.after(async () => server.close());
+  const url = `http://127.0.0.1:${server.port}/runs`;
+  const headers = { authorization: 'Bearer test-token', 'content-type': 'application/json' };
+
+  const inheritedResponse = await fetch(url, {
+    method: 'POST', headers, body: JSON.stringify({ goal: 'configured mode', cwd: home }),
+  });
+  const inherited = await inheritedResponse.json() as { responseMode: string };
+  assert.equal(inherited.responseMode, 'ultra');
+
+  const explicitResponse = await fetch(url, {
+    method: 'POST', headers, body: JSON.stringify({ goal: 'explicit mode', cwd: home, responseMode: 'normal' }),
+  });
+  const explicit = await explicitResponse.json() as { responseMode: string };
+  assert.equal(explicit.responseMode, 'normal');
+});
+
 test('Core streams persisted approval events and accepts a remote decision', async t => {
   const server = await createCoreServer({
     port: 0,

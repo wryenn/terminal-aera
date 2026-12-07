@@ -9,7 +9,7 @@ export function runDir(id: string): string {
   return join(storePaths.runs, id);
 }
 
-export async function createRun(input: Pick<Run, 'goal' | 'profile' | 'cwd'> & Partial<Pick<Run, 'model'>>): Promise<Run> {
+export async function createRun(input: Pick<Run, 'goal' | 'profile' | 'cwd'> & Partial<Pick<Run, 'model' | 'responseMode'>>): Promise<Run> {
   const now = new Date().toISOString();
   const run: Run = { ...input, id: randomUUID(), status: 'queued', createdAt: now, updatedAt: now };
   await mkdir(runDir(run.id), { recursive: true, mode: 0o700 });

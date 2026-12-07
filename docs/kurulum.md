@@ -39,6 +39,15 @@ Yerel Ollama örneği: `aera models add --local ollama --model llama3.2`. API an
 
 `AERA_HOME` ayarlanırsa varsayılan `~/.aera` yerine bu dizin kullanılır. `aera --help`, tüm komutları ve seçenekleri gösterir.
 
+## Ultra yanıt modu
+
+`--ultra` seçili model için derin düşünme yönergesini ekler. TUI içinde `/ultra` ile açıp kapatın; kalıcı tercihi `aera config set ultra on|off` ile ayarlayın.
+
+```sh
+aera chat --ultra "Bu planın varsayımlarını denetle"
+aera config set ultra on
+```
+
 ## Şifreli sync dosyası
 
 `aera sync export ~/aera-sync.json` parola isteyerek ayarları, botları ve belleği AES-256-GCM ile şifreler; anahtarlar varsayılan olarak dışarıda kalır. Dosyayı Syncthing ile eşitleyebilir, Drive'a yükleyebilir veya USB ile taşıyabilirsiniz. Hedef depolama hesabı ve paylaşılan cihazlar üzerinde dosyaya erişim olabileceğini varsayın; güçlü ve ayrı bir parola seçin. Diğer cihazda `aera sync import ~/aera-sync.json` ile birleştirin.

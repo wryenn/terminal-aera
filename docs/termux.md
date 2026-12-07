@@ -19,4 +19,6 @@ aera
 
 Uzun görevlerde Android'in uygulamayı uyutmasını önlemek için `termux-wake-lock`, iş bitince `termux-wake-unlock` kullanın. `termux-camera-photo` ve `termux_location` gibi hassas araçlar her çağrıda onay ister. Storage erişimi için `termux-setup-storage` çalıştırın ve Android izinlerini onaylayın.
 
+Sohbetlerde Ultra yanıt modunu `aera chat --ultra "..."` ile kullanabilir veya TUI içinde `/ultra` ile değiştirebilirsiniz. Kalıcı tercih için `aera config set ultra on|off` çalıştırın.
+
 Termux içindeki AERA terminali bağımsız çalışır. Core kullanılırsa aynı telefonda `127.0.0.1` üzerinden erişilir.

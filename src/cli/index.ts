@@ -17,15 +17,15 @@ Kullanım: aera [komut] [seçenekler]
           aera "soru"               Tek seferlik yanıt (stdout'a)
 
 Komutlar:
-  chat [mesaj]              Sohbet (TUI veya tek mesaj); --model, --bot, --json
-  agent <hedef>             Otonom görev başlatır; --profile safe|standard|full, --yes, --cwd, --max-steps
-  run list|show|watch|approve|deny|cancel|rollback <id>
+  chat [mesaj]              Sohbet (TUI veya tek mesaj); --model, --bot, --json, --ultra
+  agent <hedef>             Otonom görev başlatır; --profile safe|standard|full, --yes, --cwd, --max-steps, --ultra
+  run <hedef> [--ultra]     Agent görevi başlatır; list|show|watch|approve|deny|cancel|rollback ile yönetir
   tools [list|info <ad>]    Bu ortamda açık tool'lar ve neden açık/kapalı
   models list|add|remove|test|default
   bots list|create|use|remove
   history [list|show <id>]
   memory list|add|forget|export
-  config get|set|edit|path
+  config get|set|edit|path (set ultra on|off)
   core start|stop|status|logs|serve
   sync export|import|status
   status                    Ortam, yetenek seviyesi, Core, modeller
@@ -34,7 +34,7 @@ Komutlar:
 
 Genel seçenekler:
   -m, --model <ad>    -p, --profile <profil>    --cwd <klasör>
-  --json              --no-color                -y, --yes
+  --json              --no-color                -y, --yes              --ultra
   --provider <id> --key <anahtar> --category text|image|audio --base-url <url>
   --local ollama|lmstudio|llamacpp|vllm|jan --include-keys
   -v, --version       -h, --help`;
@@ -62,6 +62,7 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
     profile: typeof options.profile === 'string' ? options.profile : undefined,
     yes: Boolean(options.yes),
     cwd: typeof options.cwd === 'string' ? options.cwd : undefined,
+    ultra: Boolean(options.ultra),
   };
   setNoColor(Boolean(options['no-color']));
   if (options.help || options._[0] === 'help') {

@@ -3,6 +3,7 @@ import { storePaths } from './paths.js';
 
 export interface AeraConfig {
   defaultModel?: string;
+  responseMode?: 'normal' | 'ultra';
   activeBot?: string;
   memory?: string[];
   models?: Array<{
@@ -22,7 +23,7 @@ export interface AeraConfig {
   [key: string]: unknown;
 }
 
-const DEFAULT_CONFIG: AeraConfig = { models: [], memory: [], permissions: { profile: 'standard' } };
+const DEFAULT_CONFIG: AeraConfig = { models: [], memory: [], responseMode: 'normal', permissions: { profile: 'standard' } };
 
 export function readConfig(): Promise<AeraConfig> {
   return readJson(storePaths.config, DEFAULT_CONFIG);

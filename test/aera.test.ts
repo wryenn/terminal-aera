@@ -5,7 +5,7 @@ import { once } from 'node:events';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { aeraChat, aeraListModels } from '../src/providers/aera.js';
+import { aeraChat, aeraChatOnce, aeraListModels } from '../src/providers/aera.js';
 
 let server: Server;
 let baseUrl = '';
@@ -21,6 +21,9 @@ before(async () => {
     if (path === '/api/aera/models') {
       response.writeHead(200, { 'content-type': 'application/json' });
       response.end(JSON.stringify({ models: [{ id: 'product-text', name: 'AERA Text' }] }));
+    } else if (path === '/api/aera/chat') {
+      response.writeHead(200, { 'content-type': 'application/json' });
+      response.end(JSON.stringify({ text: 'hello once' }));
     } else {
       response.writeHead(200, { 'content-type': 'text/event-stream' });
       response.end('data: {"delta":"hello"}\n\ndata: {"done":true}\n\n');
@@ -48,6 +51,27 @@ test('AERA adapter uses only the public model and chat contract', async () => {
   assert.deepEqual(body, { model: 'product-text', messages: [{ role: 'user', content: 'ping' }] });
   assert.ok(!('provider' in (body ?? {})));
   assert.ok(!('customEndpoint' in (body ?? {})));
+});
+
+test('AERA adapter forwards Ultra response mode to both chat APIs', async () => {
+  const messages = [{ role: 'user' as const, content: 'think deeply' }];
+  const deltas: string[] = [];
+  for await (const delta of aeraChat({ baseUrl }, 'product-text', messages, { responseMode: 'ultra' })) deltas.push(delta);
+  assert.deepEqual(deltas, ['hello']);
+  assert.equal(path, '/api/aera/chat/stream');
+  assert.deepEqual(body, {
+    model: 'product-text',
+    messages: [{ role: 'user', content: 'think deeply' }],
+    responseMode: 'ultra',
+  });
+
+  assert.equal(await aeraChatOnce({ baseUrl }, 'product-text', messages, { responseMode: 'ultra' }), 'hello once');
+  assert.equal(path, '/api/aera/chat');
+  assert.deepEqual(body, {
+    model: 'product-text',
+    messages: [{ role: 'user', content: 'think deeply' }],
+    responseMode: 'ultra',
+  });
 });
 
 test('AERA adapter explains missing configuration', async () => {

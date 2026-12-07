@@ -3,6 +3,8 @@ import { mkdtemp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { ULTRA_DIRECTIVE } from '../src/core/responseMode.js';
+import type { ChatMessage, ResponseMode } from '../src/protocol/types.js';
 
 const home = await mkdtemp(join(tmpdir(), 'aera-agent-'));
 process.env.AERA_HOME = home;
@@ -33,6 +35,26 @@ test('agent runs JSON tool calls, redacts persisted data, and emits run events',
   assert.ok(events.some(event => event.type === 'run.done'));
   assert.ok(!serialized.includes('sk-12345678'));
   assert.ok(!serialized.includes('sk-87654321'));
+});
+
+test('agent applies Ultra response mode to the prompt and provider options', async () => {
+  let capturedMessages: ChatMessage[] = [];
+  let capturedMode: ResponseMode | undefined;
+  const provider = {
+    async *chat(messages: ChatMessage[], options: { responseMode?: ResponseMode }) {
+      capturedMessages = messages;
+      capturedMode = options.responseMode;
+      yield '{"final":"Done"}';
+    },
+  };
+  const run = await runAgent({
+    goal: 'verify the result', model: 'fake', provider, cwd: workspace, profile: 'standard', env, config,
+    responseMode: 'ultra',
+  });
+  assert.equal(run.status, 'done');
+  assert.equal(run.responseMode, 'ultra');
+  assert.ok(capturedMessages[0]!.content.includes(ULTRA_DIRECTIVE));
+  assert.equal(capturedMode, 'ultra');
 });
 
 test('agent retries invalid JSON at most twice, then fails', async () => {

@@ -109,7 +109,7 @@ export async function createCoreServer(options: CoreServerOptions = {}): Promise
     const selected = await providerFor(run.model);
     return runAgent({
       goal: run.goal, model: selected.model, provider: selected.provider,
-      profile: run.profile, cwd: run.cwd, run, signal: callbacks.signal, approve: callbacks.approve,
+      profile: run.profile, cwd: run.cwd, run, responseMode: run.responseMode, signal: callbacks.signal, approve: callbacks.approve,
       onEvent: callbacks.onEvent,
     });
   });
@@ -167,9 +167,11 @@ export async function createCoreServer(options: CoreServerOptions = {}): Promise
         const maximumProfile = runConfig.permissions?.profile ?? 'standard';
         const runProfile = capProfile(body.profile, maximumProfile);
         const selectedModel = typeof body.model === 'string' ? body.model : runConfig.defaultModel ?? runConfig.models?.[0]?.id;
+        const responseMode = body.responseMode === 'normal' || body.responseMode === 'ultra'
+          ? body.responseMode : runConfig.responseMode ?? 'normal';
         const run = await createRun({
           goal: redactSecrets(body.goal), model: selectedModel, profile: runProfile,
-          cwd: typeof body.cwd === 'string' ? body.cwd : process.cwd(),
+          cwd: typeof body.cwd === 'string' ? body.cwd : process.cwd(), responseMode,
         });
         events.set(run.id, new EventEmitter());
         const controller = new AbortController();

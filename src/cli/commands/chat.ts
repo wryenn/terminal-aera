@@ -5,10 +5,13 @@ import { listMemory } from '../../store/memory.js';
 import { saveSession } from '../../store/history.js';
 import { providerFor } from '../../providers/index.js';
 import { redactSecrets } from '../../core/redact.js';
+import { applyResponseMode } from '../../core/responseMode.js';
+import type { ResponseMode } from '../../protocol/types.js';
 import { gray, highlightCodeFences } from '../render.js';
 
 export interface ChatOptions {
   model?: string;
+  responseMode?: ResponseMode;
   bot?: string;
   context?: string;
   json?: boolean;
@@ -36,8 +39,10 @@ export async function chatOnce(prompt: string, options: ChatOptions = {}): Promi
   }
   const userContent = [prompt, options.context ? `\n\nGirdi bağlamı:\n${options.context}` : ''].join('');
   messages.push({ role: 'user', content: userContent });
+  const responseMode = options.responseMode ?? config.responseMode ?? 'normal';
+  const requestMessages = applyResponseMode(messages, responseMode);
   let text = '';
-  for await (const delta of provider.chat(messages, { model, signal: options.signal })) {
+  for await (const delta of provider.chat(requestMessages, { model, signal: options.signal, responseMode })) {
     text += delta;
     if (!options.json) process.stdout.write(highlightCodeFences(delta));
   }

@@ -89,6 +89,7 @@ async function runRemoteAgent(client: CoreClient, goal: string, options: CliOpti
   const run = await client.createRun({
     goal, model: typeof options.model === 'string' ? options.model : undefined,
     profile: profileValue(options.profile),
+    responseMode: options.ultra ? 'ultra' : undefined,
     ...runCwd(client, options.cwd),
   });
   let result: string | undefined;
@@ -122,6 +123,7 @@ async function runLocalAgent(goal: string, options: CliOptions): Promise<void> {
   try {
     const run = await runAgent({
       goal, model: selected.model, provider: selected.provider,
+      responseMode: options.ultra ? 'ultra' : undefined,
       profile: profileValue(options.profile), cwd: typeof options.cwd === 'string' ? resolve(options.cwd) : process.cwd(),
       maxSteps: Number(options['max-steps'] ?? 25), autoApprove: Boolean(options.yes),
       signal: controller.signal,
@@ -289,13 +291,21 @@ async function configCommand(args: string[]): Promise<void> {
   } else if (action === 'get') {
     const config = await readConfig();
     const path = rest.join('.');
-    const value = path.split('.').reduce<unknown>((current, key) => current && typeof current === 'object' ? (current as Record<string, unknown>)[key] : undefined, config);
+    const value = path === 'ultra' ? (config.responseMode === 'ultra' ? 'on' : 'off')
+      : path.split('.').reduce<unknown>((current, key) => current && typeof current === 'object' ? (current as Record<string, unknown>)[key] : undefined, config);
     if (path.toLowerCase().includes('token') || path.toLowerCase().includes('key')) process.stdout.write('[GİZLİ]\n');
     else process.stdout.write(`${typeof value === 'undefined' ? 'null' : JSON.stringify(value, null, 2)}\n`);
   } else if (action === 'set') {
     const path = rest[0];
     const raw = rest.slice(1).join(' ');
     if (!path || raw === '') throw new Error('Kullanım: aera config set <anahtar> <değer>');
+    if (path === 'ultra') {
+      const setting = raw.toLowerCase();
+      if (setting !== 'on' && setting !== 'off') throw new Error('Kullanım: aera config set ultra on|off');
+      await setConfigValue('responseMode', setting === 'on' ? 'ultra' : 'normal');
+      process.stdout.write(`Ultra ${setting === 'on' ? 'açık' : 'kapalı'}.\n`);
+      return;
+    }
     let value: unknown = raw;
     try { value = JSON.parse(raw); } catch {}
     await setConfigValue(path, value);
@@ -378,6 +388,7 @@ export async function dispatchCommand(command: string, args: string[], options: 
     const context = typeof options.__stdin === 'string' ? options.__stdin : undefined;
     await chatOnce(prompt, {
       model: typeof options.model === 'string' ? options.model : undefined,
+      responseMode: options.ultra ? 'ultra' : undefined,
       bot: typeof options.bot === 'string' ? options.bot : undefined,
       context, json: Boolean(options.json),
     });
@@ -390,7 +401,12 @@ export async function dispatchCommand(command: string, args: string[], options: 
     const client = await clientFor(options);
     return client ? runRemoteAgent(client, goal, options) : runLocalAgent(goal, options);
   }
-  if (command === 'run') return runCommand(args, options);
+  if (command === 'run') {
+    const managementActions = new Set(['list', 'show', 'watch', 'approve', 'deny', 'cancel', 'rollback']);
+    if (args[0] === 'agent') return dispatchCommand('agent', args.slice(1), options);
+    if (args.length && !managementActions.has(args[0]!)) return dispatchCommand('agent', args, options);
+    return runCommand(args, options);
+  }
   if (command === 'tools') return toolsCommand(args, options);
   if (command === 'bots') return botsCommand(args);
   if (command === 'history') return historyCommand(args, Boolean(options.json));

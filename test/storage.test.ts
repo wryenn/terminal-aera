@@ -12,9 +12,14 @@ const { saveBot } = await import('../src/store/bots.js');
 const { saveSession } = await import('../src/store/history.js');
 const { appendRunEvent, createRun, runDir } = await import('../src/store/runs.js');
 const { getKey, maskKey, setKey } = await import('../src/store/keys.js');
+const { readConfig } = await import('../src/store/config.js');
 const { storePaths } = await import('../src/store/paths.js');
 
 after(async () => rm(home, { recursive: true, force: true }));
+
+test('response mode defaults to normal', async () => {
+  assert.equal((await readConfig()).responseMode, 'normal');
+});
 
 test('stored user content redacts API keys and Bearer tokens; key file is private', async () => {
   const secret = 'sk-example1234567890';

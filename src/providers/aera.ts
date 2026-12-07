@@ -24,6 +24,7 @@ export async function* aeraChat(client: AeraClient, model: string, messages: Cha
     body: JSON.stringify({
       model,
       messages: messages.map(message => ({ role: message.role, content: message.content })),
+      ...(options.responseMode === 'ultra' ? { responseMode: 'ultra' } : {}),
     }),
   }, options);
   for await (const data of sseData(response)) {
@@ -39,7 +40,11 @@ export async function aeraChatOnce(client: AeraClient, model: string, messages: 
   const response = await checkedFetch(endpoint(requiredBaseUrl(client), '/api/aera/chat'), {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ model, messages: messages.map(message => ({ role: message.role, content: message.content })) }),
+    body: JSON.stringify({
+      model,
+      messages: messages.map(message => ({ role: message.role, content: message.content })),
+      ...(options.responseMode === 'ultra' ? { responseMode: 'ultra' } : {}),
+    }),
   }, options);
   const body = await response.json() as { text?: string; error?: string; code?: string };
   if (body.error) throw new Error(body.error);

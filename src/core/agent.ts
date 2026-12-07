@@ -8,17 +8,20 @@ import { detectEnvironment, type EnvironmentInfo } from './env.js';
 import { RunEvents } from './events.js';
 import { isCritical, canUseTool, type PermissionProfile } from './permissions.js';
 import { redactSecrets } from './redact.js';
+import { applyResponseMode } from './responseMode.js';
+import type { ResponseMode } from '../protocol/types.js';
 import { toolDefinitions, type ToolContext, type ToolDefinition } from '../tools/index.js';
 
 export type ApprovalDecision = 'approve' | 'deny' | 'always';
 
 export interface AgentProvider {
-  chat(messages: ChatMessage[], options: { model: string; signal?: AbortSignal }): AsyncIterable<string>;
+  chat(messages: ChatMessage[], options: { model: string; signal?: AbortSignal; responseMode?: ResponseMode }): AsyncIterable<string>;
 }
 
 export interface AgentOptions {
   goal: string;
   model: string;
+  responseMode?: ResponseMode;
   provider: AgentProvider | Provider;
   profile?: PermissionProfile;
   cwd?: string;
@@ -81,22 +84,24 @@ function toolPrompt(tools: ToolDefinition[]): string {
   ].join('\n\n');
 }
 
-async function* providerText(provider: AgentProvider | Provider, messages: ChatMessage[], model: string, signal?: AbortSignal): AsyncGenerator<string> {
-  yield* provider.chat(messages, { model, signal });
+async function* providerText(provider: AgentProvider | Provider, messages: ChatMessage[], model: string, signal: AbortSignal | undefined, responseMode: ResponseMode): AsyncGenerator<string> {
+  yield* provider.chat(messages, { model, signal, responseMode });
 }
 
-async function modelReply(provider: AgentProvider | Provider, messages: ChatMessage[], model: string, signal?: AbortSignal): Promise<string> {
+async function modelReply(provider: AgentProvider | Provider, messages: ChatMessage[], model: string, signal: AbortSignal | undefined, responseMode: ResponseMode): Promise<string> {
   let result = '';
-  for await (const delta of providerText(provider, messages, model, signal)) result += delta;
+  for await (const delta of providerText(provider, messages, model, signal, responseMode)) result += delta;
   return result;
 }
 
 export async function runAgent(options: AgentOptions): Promise<Run> {
   const config = options.config ?? await readConfig();
+  const responseMode = options.responseMode ?? config.responseMode ?? 'normal';
   const profile = options.profile ?? config.permissions?.profile ?? 'standard';
   const run = options.run ?? await createRun({
-    goal: redactSecrets(options.goal), model: options.model, profile, cwd: options.cwd ?? process.cwd(),
+    goal: redactSecrets(options.goal), model: options.model, profile, cwd: options.cwd ?? process.cwd(), responseMode,
   });
+  run.responseMode = responseMode;
   run.goal = redactSecrets(run.goal);
   const environment = options.env ?? await detectEnvironment();
   const tools = await toolDefinitions(environment, profile, config);
@@ -109,10 +114,10 @@ export async function runAgent(options: AgentOptions): Promise<Run> {
     env: environment, config,
     onChanged: path => publish({ type: 'file.changed', runId: run.id, path, at: new Date().toISOString() }),
   };
-  const messages: ChatMessage[] = [
+  const messages = applyResponseMode([
     { role: 'system', content: `${toolPrompt(tools)}\n\nGörev profili: ${profile}.` },
     { role: 'user', content: `Görev: ${options.goal}\nÇalışma klasörü: ${run.cwd}\nHedef model: ${options.model}` },
-  ];
+  ], responseMode);
   const memory = await listMemory();
   if (memory.length) messages[1]!.content += `\n\nKullanıcı belleği:\n${memory.slice(-20).join('\n')}`;
   run.status = 'running';
@@ -129,7 +134,7 @@ export async function runAgent(options: AgentOptions): Promise<Run> {
       let parsed: ModelResponse | undefined;
       let parseError = '';
       for (let retry = 0; retry <= 2; retry++) {
-        responseText = await modelReply(options.provider, messages, options.model, options.signal);
+        responseText = await modelReply(options.provider, messages, options.model, options.signal, responseMode);
         try {
           parsed = parseModelResponse(responseText);
           break;

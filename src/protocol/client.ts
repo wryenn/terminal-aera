@@ -1,4 +1,4 @@
-import type { Capability, Run, RunEvent } from './types.js';
+import type { Capability, ResponseMode, Run, RunEvent } from './types.js';
 
 export class CoreClient {
   constructor(
@@ -43,7 +43,7 @@ export class CoreClient {
     return this.request(`/runs/${encodeURIComponent(id)}`);
   }
 
-  createRun(input: { goal: string; model?: string; profile?: string; cwd?: string }): Promise<Run> {
+  createRun(input: { goal: string; model?: string; profile?: string; cwd?: string; responseMode?: ResponseMode }): Promise<Run> {
     return this.request('/runs', { method: 'POST', body: JSON.stringify(input) });
   }
 

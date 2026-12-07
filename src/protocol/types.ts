@@ -5,6 +5,8 @@ export interface ChatMessage {
   content: string;
 }
 
+export type ResponseMode = 'normal' | 'ultra';
+
 export interface ModelRef {
   id: string;
   name: string;
@@ -20,6 +22,7 @@ export interface Run {
   id: string;
   goal: string;
   model?: string;
+  responseMode?: ResponseMode;
   profile: 'safe' | 'standard' | 'full';
   cwd: string;
   status: RunStatus;

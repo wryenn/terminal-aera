@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { createInterface } from 'node:readline/promises';
-import type { ChatMessage } from '../protocol/types.js';
+import type { ChatMessage, ResponseMode } from '../protocol/types.js';
 import { readConfig, updateConfig } from '../store/config.js';
 import { listBots } from '../store/bots.js';
 import { listMemory } from '../store/memory.js';
@@ -23,6 +23,7 @@ export interface TuiOptions {
   profile?: string;
   yes?: boolean;
   cwd?: string;
+  ultra?: boolean;
 }
 
 export async function startTui(options: TuiOptions = {}): Promise<void> {
@@ -31,6 +32,7 @@ export async function startTui(options: TuiOptions = {}): Promise<void> {
   let model = options.model ?? config.defaultModel ?? config.models?.[0]?.id ?? '';
   let profile = options.profile === 'safe' || options.profile === 'full' || options.profile === 'standard'
     ? options.profile : config.permissions?.profile ?? 'standard';
+  let responseMode: ResponseMode = options.ultra ? 'ultra' : config.responseMode ?? 'normal';
   const bots = await listBots();
   const memory = (await listMemory()).slice(-20);
   const history: ChatMessage[] = [{
@@ -63,7 +65,8 @@ export async function startTui(options: TuiOptions = {}): Promise<void> {
   });
 
   process.stdout.write(`${banner()}\n`);
-  process.stdout.write(gray(`${model || 'model yok'} · ${profile}\n`));
+  const statusLine = () => gray(`${model || 'model yok'} · ${profile}${responseMode === 'ultra' ? ' · ultra' : ''}\n`);
+  process.stdout.write(statusLine());
   try {
     while (!closed) {
       let input: string;
@@ -86,7 +89,7 @@ export async function startTui(options: TuiOptions = {}): Promise<void> {
         const value = parts.join(' ');
         if (command === 'exit') break;
         if (command === 'help') {
-          process.stdout.write('/model [ad] · /agent <hedef> · /profile · /tools · /bot · /memory · /clear · /history · /help · /exit\n');
+          process.stdout.write('/model [ad] · /agent <hedef> · /profile · /ultra · /tools · /bot · /memory · /clear · /history · /help · /exit\n');
         } else if (command === 'clear') {
           history.splice(1);
           sessionId = randomUUID();
@@ -118,7 +121,12 @@ export async function startTui(options: TuiOptions = {}): Promise<void> {
             }
             process.stdout.write(`${entries.map(item => `${item.id === model ? '● ' : '  '}${item.name}`).join('\n') || 'Model yok'}\n`);
           }
-          process.stdout.write(gray(`${model || 'model yok'} · ${profile}\n`));
+          process.stdout.write(statusLine());
+        } else if (command === 'ultra') {
+          responseMode = responseMode === 'ultra' ? 'normal' : 'ultra';
+          config = await updateConfig({ responseMode });
+          process.stdout.write(`Ultra ${responseMode === 'ultra' ? 'açık' : 'kapalı'}.\n`);
+          process.stdout.write(statusLine());
         } else if (command === 'profile') {
           if (value === 'safe' || value === 'standard' || value === 'full') {
             profile = value;
@@ -161,7 +169,7 @@ export async function startTui(options: TuiOptions = {}): Promise<void> {
             if (client) {
               if (options.yes) process.stdout.write(yellow('Uyarı: `--yes` kritik araç çağrılarını otomatik onaylar.\n'));
               const run = await client.createRun({
-                goal: value, model: model || undefined, profile,
+                goal: value, model: model || undefined, profile, responseMode,
                 ...runCwd(client, options.cwd),
               });
               try {
@@ -189,7 +197,7 @@ export async function startTui(options: TuiOptions = {}): Promise<void> {
             } else {
               const selected = await providerFor(model || undefined);
               await runAgent({
-                goal: value, model: selected.model, provider: selected.provider, profile, signal: controller.signal,
+                goal: value, model: selected.model, provider: selected.provider, profile, signal: controller.signal, responseMode,
                 autoApprove: Boolean(options.yes), approve: promptApproval,
                 onWarning: warning => process.stdout.write(yellow(`${warning}\n`)),
                 onEvent: event => {
@@ -208,7 +216,7 @@ export async function startTui(options: TuiOptions = {}): Promise<void> {
       }
       activeController = new AbortController();
       try {
-        const answer = await chatOnce(line, { model: model || undefined, messages: history, sessionId, signal: activeController.signal });
+        const answer = await chatOnce(line, { model: model || undefined, messages: history, sessionId, signal: activeController.signal, responseMode });
         history.push({ role: 'user', content: line }, { role: 'assistant', content: answer });
       } catch (error) {
         process.stdout.write(`${yellow(redactSecrets((error as Error).message))}\n`);

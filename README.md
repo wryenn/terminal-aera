@@ -121,10 +121,22 @@ printf '%s\n' "Buraya özetlenecek metin gelir." | aera chat "Bu metni üç madd
 
 Etkileşimli TUI'de `/model`, `/agent`, `/profile`, `/tools`, `/bot`, `/memory`, `/history`, `/clear`, `/help` ve `/exit` komutları bulunur. `--model <ad>` ile model, `--bot <ad>` ile bot seçilebilir. `--json` makine tarafından okunabilir çıktı verir; `--no-color` renkleri kapatır.
 
+### Ultra yanıt modu
+
+Ultra, seçili modeli derin düşünmeye ve yanıtı doğrudan vermeye yönlendirir. Tek seferlik sohbet için `--ultra`, TUI içinde açıp kapatmak için `/ultra` kullanılabilir; kalıcı tercih `aera config set ultra on|off` ile saklanır.
+
+```sh
+aera chat --ultra "Bu yaklaşımın uç durumlarını değerlendir"
+aera config set ultra on
+# Etkileşimli sohbet içinde: /ultra
+```
+
 ### Agent görevi
 
 ```sh
 aera agent "testleri çalıştır ve başarısızlıkları açıkla" --profile safe --cwd ./proje
+aera agent --ultra "testleri çalıştır ve sonucu doğrula"
+aera run --ultra "logları incele ve özetle"
 aera agent "logları incele" --profile standard --max-steps 12
 ```
 

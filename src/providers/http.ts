@@ -1,8 +1,9 @@
-import type { ChatMessage } from '../protocol/types.js';
+import type { ChatMessage, ResponseMode } from '../protocol/types.js';
 
 export interface RequestOptions {
   signal?: AbortSignal;
   timeoutMs?: number;
+  responseMode?: ResponseMode;
 }
 
 export function makeSignal(options: RequestOptions = {}): { signal: AbortSignal; dispose: () => void } {
