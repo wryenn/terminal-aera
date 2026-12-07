@@ -65,6 +65,8 @@ ollama pull llama3.2
 aera models add --local ollama --model llama3.2 --category text
 ```
 
+Etkileşimli sohbette `/ekle` ile API veya yerel model ekleyin; `/hepsi` tüm uygun modelleri aynı anda çalıştırmayı kalıcı olarak açıp kapatır. Tek seferlik kullanım için `aera chat --all "soru"` komutunu çalıştırın.
+
 Güncelleme:
 
 ```sh
@@ -160,7 +162,7 @@ aera models list
 aera doctor
 ```
 
-Sürüm `0.2.3` olmalı; model listesinde **Aera Hybrid 1**, **Tucan Flash** ve **AERA Ultra** görünmelidir. `doctor`, yerel kurulum ve canlı AERA bağlantısını denetler.
+Sürüm `0.2.5` olmalı; model listesinde **Aera Hybrid 1**, **Tucan Flash** ve **AERA Ultra** görünmelidir. `doctor`, yerel kurulum ve canlı AERA bağlantısını denetler.
 
 İlk sohbet ve hazır modeller:
 
@@ -184,6 +186,8 @@ Kullanıcı API modelini eklemek için `aera models add` çalıştırın; anahta
 ollama pull llama3.2
 aera models add --local ollama --model llama3.2 --category text
 ```
+
+Etkileşimli sohbette `/ekle` ile API veya yerel model ekleyin; `/hepsi` tüm uygun modelleri aynı anda çalıştırmayı kalıcı olarak açıp kapatır. Tek seferlik kullanım için `aera chat --all "soru"` komutunu çalıştırın.
 
 Güncelleme:
 
@@ -254,7 +258,7 @@ aera models list
 aera doctor
 ```
 
-Sürüm `0.2.3` olmalı; model listesinde **Aera Hybrid 1**, **Tucan Flash** ve **AERA Ultra** görünmelidir. `doctor`, kurulum dizinini ve canlı AERA bağlantısını denetler.
+Sürüm `0.2.5` olmalı; model listesinde **Aera Hybrid 1**, **Tucan Flash** ve **AERA Ultra** görünmelidir. `doctor`, kurulum dizinini ve canlı AERA bağlantısını denetler.
 
 İlk sohbet ve hazır modeller:
 
@@ -278,6 +282,8 @@ Kullanıcı API modelini eklemek için `aera models add` çalıştırın; anahta
 ollama pull llama3.2
 aera models add --local ollama --model llama3.2 --category text
 ```
+
+Etkileşimli sohbette `/ekle` ile API veya yerel model ekleyin; `/hepsi` tüm uygun modelleri aynı anda çalıştırmayı kalıcı olarak açıp kapatır. Tek seferlik kullanım için `aera chat --all "soru"` komutunu çalıştırın.
 
 Güncelleme:
 
@@ -344,7 +350,7 @@ aera models list
 aera doctor
 ```
 
-Sürüm `0.2.3` olmalı; model listesinde **Aera Hybrid 1**, **Tucan Flash** ve **AERA Ultra** görünmelidir.
+Sürüm `0.2.5` olmalı; model listesinde **Aera Hybrid 1**, **Tucan Flash** ve **AERA Ultra** görünmelidir.
 
 İlk sohbet ve hazır modeller:
 
@@ -368,6 +374,8 @@ Kullanıcı API modelini eklemek için `aera models add` çalıştırın; anahta
 ollama pull llama3.2
 aera models add --local ollama --model llama3.2 --category text
 ```
+
+Etkileşimli sohbette `/ekle` ile API veya yerel model ekleyin; `/hepsi` tüm uygun modelleri aynı anda çalıştırmayı kalıcı olarak açıp kapatır. Tek seferlik kullanım için `aera chat --all "soru"` komutunu çalıştırın.
 
 Güncelleme:
 
@@ -440,7 +448,7 @@ aera models list
 aera doctor
 ```
 
-Sürüm `0.2.3` olmalı; model listesinde **Aera Hybrid 1**, **Tucan Flash** ve **AERA Ultra** görünmelidir.
+Sürüm `0.2.5` olmalı; model listesinde **Aera Hybrid 1**, **Tucan Flash** ve **AERA Ultra** görünmelidir.
 
 İlk sohbet ve hazır modeller:
 
@@ -464,6 +472,8 @@ Kullanıcı API modelini eklemek için `aera models add` çalıştırın; anahta
 ollama pull llama3.2
 aera models add --local ollama --model llama3.2 --category text
 ```
+
+Etkileşimli sohbette `/ekle` ile API veya yerel model ekleyin; `/hepsi` tüm uygun modelleri aynı anda çalıştırmayı kalıcı olarak açıp kapatır. Tek seferlik kullanım için `aera chat --all "soru"` komutunu çalıştırın.
 
 Güncelleme:
 
