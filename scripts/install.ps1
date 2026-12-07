@@ -1,19 +1,20 @@
 $ErrorActionPreference = "Stop"
-$repo = "https://github.com/wryenn/terminal-aera"
+$releaseUrl = "https://github.com/wryenn/terminal-aera/releases/latest/download"
 $nodeMajor = 0
 if (Get-Command node -ErrorAction SilentlyContinue) {
   $nodeMajor = [int]((node -p "process.versions.node").Split('.')[0])
 }
 
 if ($nodeMajor -ge 20) {
-  npm i -g github:wryenn/terminal-aera
+  npm i -g "$releaseUrl/aera-cli.tgz"
+  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
   exit 0
 }
 
 $installDir = Join-Path $env:LOCALAPPDATA "aera"
 New-Item -ItemType Directory -Force -Path $installDir | Out-Null
 $target = Join-Path $installDir "aera.exe"
-Invoke-WebRequest "$repo/releases/latest/download/aera-win-x64.exe" -OutFile $target
+Invoke-WebRequest "$releaseUrl/aera-win-x64.exe" -OutFile $target
 $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
 if (($userPath -split ';') -notcontains $installDir) {
   [Environment]::SetEnvironmentVariable("Path", (($userPath.TrimEnd(';') + ';' + $installDir).Trim(';')), "User")

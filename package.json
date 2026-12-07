@@ -1,35 +1,19 @@
 {
   "name": "aera-cli",
-  "version": "0.1.0",
-  "description": "Yerel öncelikli AERA terminal agent'ı",
+  "version": "0.2.1",
+  "description": "AERA Terminal: v0.1 `aera update` uyumluluğu için en son sürümü kuran ince paket",
   "type": "module",
   "bin": {
-    "aera": "dist/cli/index.js"
+    "aera": "bin/aera.js"
   },
   "files": [
-    "dist",
-    "README.md",
-    "LICENSE",
-    "docs",
-    "scripts/install.sh",
-    "scripts/install.ps1"
+    "bin"
   ],
   "engines": {
     "node": ">=20"
   },
-  "scripts": {
-    "build": "tsc",
-    "test": "node scripts/run-tests.mjs",
-    "lint": "tsc --noEmit",
-    "prepare": "npm run build"
-  },
-  "devDependencies": {
-    "@types/node": "^22.14.0",
-    "tsx": "^4.21.0",
-    "typescript": "^5.8.3"
-  },
-  "license": "MIT",
   "dependencies": {
-    "undici": "^6.29.2"
-  }
+    "aera-core": "https://github.com/wryenn/terminal-aera/releases/latest/download/aera-cli.tgz"
+  },
+  "license": "MIT"
 }
