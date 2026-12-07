@@ -25,5 +25,10 @@ export type CliOptions = Record<string, string | boolean | string[] | undefined>
 
 export function parseCliArgs(args: string[]): CliOptions {
   const parsed = parseArgs({ args, options, allowPositionals: true, strict: false });
+  const separator = args.indexOf('--');
+  const optionArgs = separator < 0 ? args : args.slice(0, separator);
+  if (parsed.positionals[0] !== 'device' && optionArgs.some(argument => /^--(?:core|token|lan)(?:=|$)/.test(argument))) {
+    throw new Error('--core/--token/--lan kaldırıldı: Core yalnız bu bilgisayarda (127.0.0.1) çalışır.');
+  }
   return { ...parsed.values, _: parsed.positionals } as CliOptions;
 }

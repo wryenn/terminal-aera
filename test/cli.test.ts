@@ -50,6 +50,15 @@ test('CLI parses common options without external dependencies', () => {
   assert.deepEqual(parseCliArgs(['chat', 'hello', '--bot', 'concise']), {
     bot: 'concise', _: ['chat', 'hello'],
   });
+  for (const flag of ['--core', '--token', '--lan']) {
+    assert.throws(() => parseCliArgs(['run', 'list', flag, 'value']), /--core\/--token\/--lan kaldırıldı: Core yalnız bu bilgisayarda \(127\.0\.0\.1\) çalışır\./);
+  }
+});
+
+test('removed Core flags fail instead of being treated as prompt input', () => {
+  const result = spawnSync(process.execPath, ['--import', 'tsx', entry, 'run', 'list', '--core', '1.2.3.4'], { encoding: 'utf8' });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /--core\/--token\/--lan kaldırıldı: Core yalnız bu bilgisayarda \(127\.0\.0\.1\) çalışır\./);
 });
 
 test('removed device command is rejected without calling a provider', async () => {
