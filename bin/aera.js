@@ -8,9 +8,15 @@ const child = spawn(process.execPath, [entry, ...process.argv.slice(2)], { stdio
 
 // Ctrl+C already reaches the child through the terminal's process group.
 process.on('SIGINT', () => {});
+// A process-group stop already signals the child, so forward once and only if it is still running.
+let forwarded = false;
 for (const signal of ['SIGTERM', 'SIGHUP']) {
   process.on(signal, () => {
-    if (child.exitCode === null && child.signalCode === null) child.kill(signal);
+    if (forwarded) return;
+    forwarded = true;
+    setTimeout(() => {
+      if (child.exitCode === null && child.signalCode === null) child.kill(signal);
+    }, 1000).unref();
   });
 }
 
