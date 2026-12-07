@@ -151,6 +151,30 @@ test('run list and run show with an id retain run-management behavior', async ()
   }
 });
 
+test('bare run retains the run-management usage instead of starting an empty agent goal', async () => {
+  const isolatedHome = await mkdtemp(join(tmpdir(), 'aera-cli-run-empty-'));
+  try {
+    const result = await runCli(['run'], { ...process.env, AERA_HOME: isolatedHome });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Kullanım: aera run list\|show\|watch\|approve\|deny\|cancel\|rollback <id>/);
+    assert.doesNotMatch(result.stderr, /Model ayarlı değil/);
+  } finally {
+    await rm(isolatedHome, { recursive: true, force: true });
+  }
+});
+
+test('run cancel without an id shows run usage instead of dispatching an agent goal', async () => {
+  const isolatedHome = await mkdtemp(join(tmpdir(), 'aera-cli-run-cancel-'));
+  try {
+    const result = await runCli(['run', 'cancel'], { ...process.env, AERA_HOME: isolatedHome });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Kullanım: aera run list\|show\|watch\|approve\|deny\|cancel\|rollback <id>/);
+    assert.doesNotMatch(result.stderr, /Model ayarlı değil/);
+  } finally {
+    await rm(isolatedHome, { recursive: true, force: true });
+  }
+});
+
 test('removed Core flags fail instead of being treated as prompt input', () => {
   const result = spawnSync(process.execPath, ['--import', 'tsx', entry, 'run', 'list', '--core', '1.2.3.4'], { encoding: 'utf8' });
   assert.notEqual(result.status, 0);
