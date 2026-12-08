@@ -24,9 +24,7 @@ Platformunuza uygun kurulum, PATH yenileme, doğrulama ve kaldırma adımları:
 | `aera "soru"` | Tek seferlik soru sorar |
 | `aera chat --model flash "Sadece tamam yaz"` | Tucan Flash ile sohbet eder |
 | `aera chat --model ultra "Sadece tamam yaz"` | AERA Ultra ile sohbet eder |
-| `aera chat --all "soru"` | Tüm uygun modellerden aynı anda yanıt alır |
 | `/ekle` | Etkileşimli sohbette API veya yerel model ekler |
-| `/hepsi` | Etkileşimli sohbette tüm modeller modunu açıp kapatır |
 | `aera models list` | Kullanılabilir modelleri listeler |
 | `aera agent "…"` | Bir ajan görevi başlatır |
 | `aera doctor` | Kurulumu ve bağlantıyı denetler |
