@@ -65,7 +65,7 @@ ollama pull llama3.2
 aera models add --local ollama --model llama3.2 --category text
 ```
 
-Etkileşimli sohbette `/ekle` ile API veya yerel model ekleyin; `/hepsi` tüm uygun modelleri aynı anda çalıştırmayı kalıcı olarak açıp kapatır. Tek seferlik kullanım için `aera chat --all "soru"` komutunu çalıştırın.
+Etkileşimli sohbette `/ekle` ile API veya yerel model ekleyin.
 
 Güncelleme:
 
@@ -187,7 +187,7 @@ ollama pull llama3.2
 aera models add --local ollama --model llama3.2 --category text
 ```
 
-Etkileşimli sohbette `/ekle` ile API veya yerel model ekleyin; `/hepsi` tüm uygun modelleri aynı anda çalıştırmayı kalıcı olarak açıp kapatır. Tek seferlik kullanım için `aera chat --all "soru"` komutunu çalıştırın.
+Etkileşimli sohbette `/ekle` ile API veya yerel model ekleyin.
 
 Güncelleme:
 
@@ -283,7 +283,7 @@ ollama pull llama3.2
 aera models add --local ollama --model llama3.2 --category text
 ```
 
-Etkileşimli sohbette `/ekle` ile API veya yerel model ekleyin; `/hepsi` tüm uygun modelleri aynı anda çalıştırmayı kalıcı olarak açıp kapatır. Tek seferlik kullanım için `aera chat --all "soru"` komutunu çalıştırın.
+Etkileşimli sohbette `/ekle` ile API veya yerel model ekleyin.
 
 Güncelleme:
 
@@ -375,7 +375,7 @@ ollama pull llama3.2
 aera models add --local ollama --model llama3.2 --category text
 ```
 
-Etkileşimli sohbette `/ekle` ile API veya yerel model ekleyin; `/hepsi` tüm uygun modelleri aynı anda çalıştırmayı kalıcı olarak açıp kapatır. Tek seferlik kullanım için `aera chat --all "soru"` komutunu çalıştırın.
+Etkileşimli sohbette `/ekle` ile API veya yerel model ekleyin.
 
 Güncelleme:
 
@@ -473,7 +473,7 @@ ollama pull llama3.2
 aera models add --local ollama --model llama3.2 --category text
 ```
 
-Etkileşimli sohbette `/ekle` ile API veya yerel model ekleyin; `/hepsi` tüm uygun modelleri aynı anda çalıştırmayı kalıcı olarak açıp kapatır. Tek seferlik kullanım için `aera chat --all "soru"` komutunu çalıştırın.
+Etkileşimli sohbette `/ekle` ile API veya yerel model ekleyin.
 
 Güncelleme:
 
