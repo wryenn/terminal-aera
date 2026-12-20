@@ -2,6 +2,16 @@
 
 AERA Terminal, Linux, Termux, macOS ve Windows'ta kullanılabilir. Kurulum betikleri resmi `wryenn/terminal-aera` sürümündeki dosyaları indirir; Linux ve Windows'ta Node.js 20+ yoksa desteklenen platform için tek dosyalı uygulama kullanılır. macOS'ta Node.js 20+ gerekir.
 
+## Tek ekranlı TUI ve ajan araçları
+
+Uygun TTY'de tek ekranlı tam ekran TUI otomatik açılır; `aera --line` veya `AERA_TUI=line` satır modunu seçer. `shift+tab` ajan ve sohbet modları arasında geçiş yapar; `ctrl+p` komut paletini açar. `/kullanim` oturum token sayısını ve AERA maliyet tahminini gösterir. `/geri [runId]` değişiklikleri kullanıcı onayıyla geri alır.
+
+Planlayıcı işleri Geliştirici, Araştırma, Hata Ayıklayıcı, Dosya, Test ve Sistem rollerine sıralı dağıtır. `project_analyze`, `process_start`, `process_logs`, `process_stop`, `pkg_install`, `git_log`, `git_branch` ve `git_switch` araçları izin profiline tabidir; kritik işlemler onay ister.
+
+## Sohbet ve model ekleme
+
+Etkileşimli sohbette `/ekle` ile API veya yerel model ekleyin.
+
 ## Termux (Android)
 
 ### Gereksinimler
@@ -64,8 +74,6 @@ Kullanıcı API modelini eklemek için `aera models add` çalıştırın; anahta
 ollama pull llama3.2
 aera models add --local ollama --model llama3.2 --category text
 ```
-
-Etkileşimli sohbette `/ekle` ile API veya yerel model ekleyin.
 
 Güncelleme:
 
@@ -162,7 +170,7 @@ aera models list
 aera doctor
 ```
 
-Sürüm `0.2.5` olmalı; model listesinde **Aera Hybrid 1**, **Tucan Flash** ve **AERA Ultra** görünmelidir. `doctor`, yerel kurulum ve canlı AERA bağlantısını denetler.
+Sürüm `0.3.0` olmalı; model listesinde **Aera Hybrid 1**, **Tucan Flash** ve **AERA Ultra** görünmelidir. `doctor`, yerel kurulum ve canlı AERA bağlantısını denetler.
 
 İlk sohbet ve hazır modeller:
 
@@ -186,8 +194,6 @@ Kullanıcı API modelini eklemek için `aera models add` çalıştırın; anahta
 ollama pull llama3.2
 aera models add --local ollama --model llama3.2 --category text
 ```
-
-Etkileşimli sohbette `/ekle` ile API veya yerel model ekleyin.
 
 Güncelleme:
 
@@ -258,7 +264,7 @@ aera models list
 aera doctor
 ```
 
-Sürüm `0.2.5` olmalı; model listesinde **Aera Hybrid 1**, **Tucan Flash** ve **AERA Ultra** görünmelidir. `doctor`, kurulum dizinini ve canlı AERA bağlantısını denetler.
+Sürüm `0.3.0` olmalı; model listesinde **Aera Hybrid 1**, **Tucan Flash** ve **AERA Ultra** görünmelidir. `doctor`, kurulum dizinini ve canlı AERA bağlantısını denetler.
 
 İlk sohbet ve hazır modeller:
 
@@ -282,8 +288,6 @@ Kullanıcı API modelini eklemek için `aera models add` çalıştırın; anahta
 ollama pull llama3.2
 aera models add --local ollama --model llama3.2 --category text
 ```
-
-Etkileşimli sohbette `/ekle` ile API veya yerel model ekleyin.
 
 Güncelleme:
 
@@ -350,7 +354,7 @@ aera models list
 aera doctor
 ```
 
-Sürüm `0.2.5` olmalı; model listesinde **Aera Hybrid 1**, **Tucan Flash** ve **AERA Ultra** görünmelidir.
+Sürüm `0.3.0` olmalı; model listesinde **Aera Hybrid 1**, **Tucan Flash** ve **AERA Ultra** görünmelidir.
 
 İlk sohbet ve hazır modeller:
 
@@ -374,8 +378,6 @@ Kullanıcı API modelini eklemek için `aera models add` çalıştırın; anahta
 ollama pull llama3.2
 aera models add --local ollama --model llama3.2 --category text
 ```
-
-Etkileşimli sohbette `/ekle` ile API veya yerel model ekleyin.
 
 Güncelleme:
 
@@ -448,7 +450,7 @@ aera models list
 aera doctor
 ```
 
-Sürüm `0.2.5` olmalı; model listesinde **Aera Hybrid 1**, **Tucan Flash** ve **AERA Ultra** görünmelidir.
+Sürüm `0.3.0` olmalı; model listesinde **Aera Hybrid 1**, **Tucan Flash** ve **AERA Ultra** görünmelidir.
 
 İlk sohbet ve hazır modeller:
 
@@ -472,8 +474,6 @@ Kullanıcı API modelini eklemek için `aera models add` çalıştırın; anahta
 ollama pull llama3.2
 aera models add --local ollama --model llama3.2 --category text
 ```
-
-Etkileşimli sohbette `/ekle` ile API veya yerel model ekleyin.
 
 Güncelleme:
 
