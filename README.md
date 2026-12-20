@@ -4,7 +4,9 @@ Yerel öncelikli terminal sohbeti ve ajanı. Node.js 20+ gerekir; Linux'ta Node.
 
 Aera Hybrid 1, Tucan Flash ve AERA Ultra önceden yüklüdür; kullanmak için API anahtarı gerekmez.
 
-## Sürüm 0.3.0
+## Sürüm 0.3.1
+
+- **Hibrit modeller:** Aera Hybrid 1 (varsayılan, kısa muhakeme), Tucan Flash (muhakemesiz, en hızlı) ve AERA Ultra (en derin muhakeme). Üçü de Tucan 4.1 Flash üzerinde çalışır; `/ultra` her modelde en derin muhakemeyi açar.
 
 - **Tek ekran:** `aera` ortada AERA logosu ve altında yazma kutusuyla açılır. Ayrı sayfa ve yan panel yoktur.
 - **Kısayollar:** `shift+tab` ajan ve sohbet modu arasında geçer. `ctrl+p` komut paletini açar. Model adına dokunmak model seçiciyi açar.
