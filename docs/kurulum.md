@@ -170,7 +170,7 @@ aera models list
 aera doctor
 ```
 
-Sürüm `0.3.0` olmalı; model listesinde **Aera Hybrid 1**, **Tucan Flash** ve **AERA Ultra** görünmelidir. `doctor`, yerel kurulum ve canlı AERA bağlantısını denetler.
+Sürüm `0.3.1` olmalı; model listesinde **Aera Hybrid 1**, **Tucan Flash** ve **AERA Ultra** görünmelidir. `doctor`, yerel kurulum ve canlı AERA bağlantısını denetler.
 
 İlk sohbet ve hazır modeller:
 
@@ -264,7 +264,7 @@ aera models list
 aera doctor
 ```
 
-Sürüm `0.3.0` olmalı; model listesinde **Aera Hybrid 1**, **Tucan Flash** ve **AERA Ultra** görünmelidir. `doctor`, kurulum dizinini ve canlı AERA bağlantısını denetler.
+Sürüm `0.3.1` olmalı; model listesinde **Aera Hybrid 1**, **Tucan Flash** ve **AERA Ultra** görünmelidir. `doctor`, kurulum dizinini ve canlı AERA bağlantısını denetler.
 
 İlk sohbet ve hazır modeller:
 
@@ -354,7 +354,7 @@ aera models list
 aera doctor
 ```
 
-Sürüm `0.3.0` olmalı; model listesinde **Aera Hybrid 1**, **Tucan Flash** ve **AERA Ultra** görünmelidir.
+Sürüm `0.3.1` olmalı; model listesinde **Aera Hybrid 1**, **Tucan Flash** ve **AERA Ultra** görünmelidir.
 
 İlk sohbet ve hazır modeller:
 
@@ -450,7 +450,7 @@ aera models list
 aera doctor
 ```
 
-Sürüm `0.3.0` olmalı; model listesinde **Aera Hybrid 1**, **Tucan Flash** ve **AERA Ultra** görünmelidir.
+Sürüm `0.3.1` olmalı; model listesinde **Aera Hybrid 1**, **Tucan Flash** ve **AERA Ultra** görünmelidir.
 
 İlk sohbet ve hazır modeller:
 
